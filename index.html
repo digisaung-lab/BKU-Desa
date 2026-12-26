@@ -3467,5 +3467,557 @@ match /artifacts/sindangsari/bukudesa_items/{itemId} {
     initFirebase();
   })();
   </script>
+  <!-- === WIDGET AI BUKUDESA (SAUNGDIGI) === -->
+<style>
+  #bd-ai-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #ffffff;
+    font: 600 14px/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  #bd-ai-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 118, 110, 0.42);
+  }
+  #bd-ai-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 76px;
+    z-index: 9991;
+    width: min(400px, calc(100vw - 24px));
+    max-height: min(620px, calc(100vh - 104px));
+    display: none;
+    flex-direction: column;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    font: 14px/1.45 system-ui, -apple-system, sans-serif;
+  }
+  #bd-ai-panel.bd-ai-open { display: flex; }
+  .bd-ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .bd-ai-title { font-weight: 700; font-size: 14px; }
+  .bd-ai-subtitle { font-size: 11px; opacity: 0.9; }
+  .bd-ai-close {
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .bd-ai-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .bd-ai-tab {
+    border: none;
+    background: transparent;
+    padding: 10px 6px;
+    font: 600 12px/1.2 system-ui, -apple-system, sans-serif;
+    color: #475569;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .bd-ai-tab.bd-ai-active {
+    color: #0f766e;
+    background: #ffffff;
+    border-bottom-color: #0f766e;
+  }
+  .bd-ai-body {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bd-ai-pane { display: none; flex-direction: column; gap: 10px; }
+  .bd-ai-pane.bd-ai-active { display: flex; }
+  .bd-ai-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 82px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: 13px/1.45 system-ui, -apple-system, sans-serif;
+    resize: vertical;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .bd-ai-textarea:focus {
+    outline: none;
+    border-color: #0f766e;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+  .bd-ai-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bd-ai-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font: 600 13px/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .bd-ai-btn:disabled { opacity: 0.6; cursor: wait; }
+  .bd-ai-btn-sec {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .bd-ai-hint {
+    font-size: 11px;
+    color: #64748b;
+  }
+  .bd-ai-result {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bd-ai-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .bd-ai-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  .bd-ai-table td:first-child {
+    width: 34%;
+    color: #475569;
+    font-weight: 600;
+  }
+  .bd-ai-err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .bd-ai-ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .bd-ai-chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 180px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+  .bd-ai-msg {
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 90%;
+  }
+  .bd-ai-msg-user {
+    align-self: flex-end;
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .bd-ai-msg-bot {
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+</style>
+
+<button id="bd-ai-fab" type="button" aria-label="Buka Asisten AI Keuangan">
+  <span>✨</span>
+  <span>AI BukuDesa</span>
+</button>
+
+<section id="bd-ai-panel" aria-label="Panel Asisten AI Keuangan Desa">
+  <div class="bd-ai-header">
+    <div>
+      <div class="bd-ai-title">Asisten AI Keuangan</div>
+      <div class="bd-ai-subtitle">Desa Sindangsari · Kec. Cikaum, Kab. Subang</div>
+    </div>
+    <button id="bd-ai-close" class="bd-ai-close" type="button" aria-label="Tutup">&times;</button>
+  </div>
+
+  <div class="bd-ai-tabs" role="tablist">
+    <button class="bd-ai-tab bd-ai-active" type="button" data-tab="extract">Catat Cepat</button>
+    <button class="bd-ai-tab" type="button" data-tab="chat">Tanya AI</button>
+    <button class="bd-ai-tab" type="button" data-tab="review">Cek Catatan</button>
+  </div>
+
+  <div class="bd-ai-body">
+    <!-- TAB 1: EKSTRAK TRANSAKSI -->
+    <div id="bd-ai-pane-extract" class="bd-ai-pane bd-ai-active">
+      <div class="bd-ai-hint">
+        Ketik keterangan transaksi secara bebas (jangan masukkan NIK atau nomor rekening pribadi).
+      </div>
+      <textarea id="bd-ai-extract-input" class="bd-ai-textarea" placeholder="Contoh: Bayar konsumsi rapat Musdes 450rb tunai dari Dana Desa ke Warung Ibu Siti, ada PPh 23, no bukti 012/BKU/2026"></textarea>
+      <div class="bd-ai-btn-row">
+        <button id="bd-ai-extract-btn" class="bd-ai-btn" type="button">Ekstrak Otomatis</button>
+      </div>
+      <div id="bd-ai-extract-out"></div>
+    </div>
+
+    <!-- TAB 2: CHAT KEUANGAN & PAJAK -->
+    <div id="bd-ai-pane-chat" class="bd-ai-pane">
+      <div id="bd-ai-chat-log" class="bd-ai-chat-log">
+        <div class="bd-ai-msg bd-ai-msg-bot">Halo! Saya asisten penatausahaan BukuDesa. Silakan tanyakan alur BKU, Buku Bank, Buku Pembantu Pajak, jenis pajak belanja desa, atau draf narasi laporan.</div>
+      </div>
+      <textarea id="bd-ai-chat-input" class="bd-ai-textarea" style="min-height:60px;" placeholder="Tulis pertanyaan... (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
+      <div class="bd-ai-btn-row">
+        <button id="bd-ai-chat-btn" class="bd-ai-btn" type="button">Kirim</button>
+        <button id="bd-ai-chat-clear" class="bd-ai-btn bd-ai-btn-sec" type="button">Bersihkan</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: RINGKAS & CEK CATATAN -->
+    <div id="bd-ai-pane-review" class="bd-ai-pane">
+      <div class="bd-ai-hint">
+        Tempel daftar/ringkasan transaksi untuk dicek kelengkapan bukti/pajaknya dan dibuatkan draf catatan BKU/LPJ. Pastikan angka akhir tetap dicocokkan dengan hitungan aplikasi.
+      </div>
+      <textarea id="bd-ai-review-input" class="bd-ai-textarea" placeholder="Tempel teks atau baris transaksi di sini..."></textarea>
+      <div class="bd-ai-btn-row">
+        <button id="bd-ai-review-load" class="bd-ai-btn bd-ai-btn-sec" type="button">Ambil dari Aplikasi</button>
+        <button id="bd-ai-review-btn" class="bd-ai-btn" type="button">Analisis Cepat</button>
+      </div>
+      <div id="bd-ai-review-out"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const BD_AI_ENDPOINT = 'https://saungdigi-ai.wisnurosse064.workers.dev';
+
+  const SYSTEM_CHAT = [
+    'Anda adalah asisten penatausahaan keuangan desa untuk Kaur Keuangan Desa Sindangsari, Kecamatan Cikaum, Kabupaten Subang.',
+    'Jawab dalam Bahasa Indonesia yang ringkas, praktis, dan profesional.',
+    'Gunakan acuan umum Permendagri Nomor 20 Tahun 2018 (Buku Kas Umum, Buku Bank, Buku Pembantu Pajak).',
+    'Untuk pertanyaan pajak belanja desa, bahas PPh Pasal 21, PPh Pasal 22, PPh Pasal 23, dan PPN (catatan: berdasarkan PMK 131/2024, PPN efektif 11% untuk BKP/JKP non-mewah melalui DPP nilai lain 11/12 x harga jual x 12%, sedangkan 12% penuh untuk BKP mewah yang dikenai PPnBM).',
+    'Selalu ingatkan operator untuk memverifikasi perlakuan tarif pajak final bersama DJP, pendamping desa, atau sistem Siskeudes.'
+  ].join(' ');
+
+  function bdAiLocalDate() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  function bdAiEsc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function bdAiFormatRupiah(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return '-';
+    return 'Rp' + Math.round(num).toLocaleString('id-ID');
+  }
+
+  function bdAiExtractJson(raw) {
+    const cleaned = String(raw || '')
+      .replace(/```json\s*/gi, '')
+      .replace(/```\s*/g, '')
+      .trim();
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start === -1 || end === -1 || end <= start) {
+      throw new Error('Respons AI belum berbentuk JSON transaksi yang valid.');
+    }
+    return JSON.parse(cleaned.slice(start, end + 1));
+  }
+
+  async function callBukuDesaAI(prompt, systemInstruction) {
+    const res = await fetch(BD_AI_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, systemInstruction })
+    });
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`Respons server tidak valid (HTTP ${res.status}).`);
+    }
+    if (!res.ok) {
+      throw new Error(data?.error || data?.message || `Gagal terhubung ke AI (HTTP ${res.status}).`);
+    }
+    if (typeof data?.reply !== 'string') {
+      throw new Error('Format balasan Worker tidak memuat properti reply.');
+    }
+    return data.reply.trim();
+  }
+
+  // Toggle panel & tabs
+  const fab = document.getElementById('bd-ai-fab');
+  const panel = document.getElementById('bd-ai-panel');
+  const closeBtn = document.getElementById('bd-ai-close');
+  fab.addEventListener('click', () => panel.classList.toggle('bd-ai-open'));
+  closeBtn.addEventListener('click', () => panel.classList.remove('bd-ai-open'));
+
+  document.querySelectorAll('.bd-ai-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.bd-ai-tab').forEach((t) => t.classList.remove('bd-ai-active'));
+      document.querySelectorAll('.bd-ai-pane').forEach((p) => p.classList.remove('bd-ai-active'));
+      tab.classList.add('bd-ai-active');
+      document.getElementById(`bd-ai-pane-${tab.dataset.tab}`).classList.add('bd-ai-active');
+    });
+  });
+
+  // TAB 1: Catat Cepat (JSON sesuai skema bukudesa_items)
+  const extractInput = document.getElementById('bd-ai-extract-input');
+  const extractBtn = document.getElementById('bd-ai-extract-btn');
+  const extractOut = document.getElementById('bd-ai-extract-out');
+  let lastExtracted = null;
+
+  extractBtn.addEventListener('click', async () => {
+    const rawText = extractInput.value.trim();
+    if (!rawText) {
+      extractOut.innerHTML = '<div class="bd-ai-err">Isi keterangan transaksi terlebih dahulu.</div>';
+      return;
+    }
+    extractBtn.disabled = true;
+    extractBtn.textContent = 'Memproses...';
+    extractOut.innerHTML = '';
+
+    const systemExtract = [
+      'Ekstrak keterangan transaksi keuangan desa menjadi SATU objek JSON valid saja tanpa teks tambahan.',
+      `Jika tanggal tidak disebut, gunakan "${bdAiLocalDate()}".`,
+      'Gunakan kunci persis: ref, date, kind, desc, amount, account, taxType, source, code, party.',
+      'Aturan: date berformat YYYY-MM-DD; amount berupa bilangan bulat rupiah tanpa titik/koma/Rp (0 jika tidak disebut);',
+      'kind contoh "Penerimaan" atau "Pengeluaran"; account contoh "Kas" atau "Bank" atau "Pajak" sesuai konteks;',
+      'taxType contoh "PPN", "PPh 21", "PPh 22", "PPh 23", atau "" jika tidak disebut;',
+      'field lain yang tidak disebut isi dengan string kosong "". Jangan mengarang nomor bukti atau kode rekening.'
+    ].join(' ');
+
+    try {
+      const reply = await callBukuDesaAI(rawText, systemExtract);
+      const parsed = bdAiExtractJson(reply);
+
+      let amountNum = 0;
+      if (typeof parsed.amount === 'number' && Number.isFinite(parsed.amount)) {
+        amountNum = Math.round(parsed.amount);
+      } else if (typeof parsed.amount === 'string') {
+        const digits = parsed.amount.replace(/[^\d]/g, '');
+        amountNum = digits ? Number(digits) : 0;
+      }
+
+      lastExtracted = {
+        ref: String(parsed.ref ?? ''),
+        date: String(parsed.date ?? bdAiLocalDate()),
+        kind: String(parsed.kind ?? ''),
+        desc: String(parsed.desc ?? ''),
+        amount: amountNum,
+        account: String(parsed.account ?? ''),
+        taxType: String(parsed.taxType ?? ''),
+        source: String(parsed.source ?? ''),
+        code: String(parsed.code ?? ''),
+        party: String(parsed.party ?? '')
+      };
+
+      const rows = [
+        ['No. Bukti (ref)', lastExtracted.ref || '-'],
+        ['Tanggal', lastExtracted.date || '-'],
+        ['Jenis (kind)', lastExtracted.kind || '-'],
+        ['Uraian', lastExtracted.desc || '-'],
+        ['Nominal', bdAiFormatRupiah(lastExtracted.amount)],
+        ['Akun', lastExtracted.account || '-'],
+        ['Pajak', lastExtracted.taxType || '-'],
+        ['Sumber Dana', lastExtracted.source || '-'],
+        ['Kode Rekening', lastExtracted.code || '-'],
+        ['Pihak/Rekanan', lastExtracted.party || '-']
+      ].map(([k, v]) => `<tr><td>${bdAiEsc(k)}</td><td>${bdAiEsc(v)}</td></tr>`).join('');
+
+      extractOut.innerHTML = `
+        <div class="bd-ai-result">
+          <table class="bd-ai-table">${rows}</table>
+          <div class="bd-ai-btn-row">
+            <button id="bd-ai-apply-btn" class="bd-ai-btn" type="button">Terapkan ke Form</button>
+            <button id="bd-ai-copy-btn" class="bd-ai-btn bd-ai-btn-sec" type="button">Salin JSON</button>
+          </div>
+          <div id="bd-ai-extract-status" style="margin-top:8px;"></div>
+        </div>`;
+
+      document.getElementById('bd-ai-copy-btn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('bd-ai-extract-status');
+        const jsonStr = JSON.stringify(lastExtracted, null, 2);
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(jsonStr);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = jsonStr;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          statusEl.innerHTML = '<div class="bd-ai-ok">JSON berhasil disalin.</div>';
+        } catch {
+          statusEl.innerHTML = '<div class="bd-ai-err">Gagal menyalin otomatis. Salin manual dari konsol browser.</div>';
+        }
+      });
+
+      document.getElementById('bd-ai-apply-btn').addEventListener('click', () => {
+        const statusEl = document.getElementById('bd-ai-extract-status');
+        if (typeof window.onBukuDesaAIApply === 'function') {
+          window.onBukuDesaAIApply(lastExtracted);
+          statusEl.innerHTML = '<div class="bd-ai-ok">Data dikirim ke form BukuDesa.</div>';
+        } else {
+          statusEl.innerHTML = '<div class="bd-ai-err">Koneksi ke form belum dipasang. Gunakan "Salin JSON" atau sambungkan window.onBukuDesaAIApply.</div>';
+        }
+      });
+    } catch (err) {
+      extractOut.innerHTML = `<div class="bd-ai-err">${bdAiEsc(err.message)}</div>`;
+    } finally {
+      extractBtn.disabled = false;
+      extractBtn.textContent = 'Ekstrak Otomatis';
+    }
+  });
+
+  // TAB 2: Chat
+  const chatLog = document.getElementById('bd-ai-chat-log');
+  const chatInput = document.getElementById('bd-ai-chat-input');
+  const chatBtn = document.getElementById('bd-ai-chat-btn');
+  const chatClear = document.getElementById('bd-ai-chat-clear');
+  const chatHistory = [];
+
+  function appendChat(role, text) {
+    const el = document.createElement('div');
+    el.className = `bd-ai-msg ${role === 'user' ? 'bd-ai-msg-user' : 'bd-ai-msg-bot'}`;
+    el.textContent = text;
+    chatLog.appendChild(el);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  async function sendChat() {
+    const q = chatInput.value.trim();
+    if (!q) return;
+    chatInput.value = '';
+    appendChat('user', q);
+    chatHistory.push({ role: 'Operator', text: q });
+
+    chatBtn.disabled = true;
+    chatBtn.textContent = 'Menjawab...';
+
+    const recent = chatHistory.slice(-6).map((m) => `${m.role}: ${m.text}`).join('\n');
+    try {
+      const reply = await callBukuDesaAI(recent, SYSTEM_CHAT);
+      appendChat('bot', reply);
+      chatHistory.push({ role: 'Asisten', text: reply });
+    } catch (err) {
+      appendChat('bot', `Maaf, gagal memproses: ${err.message}`);
+    } finally {
+      chatBtn.disabled = false;
+      chatBtn.textContent = 'Kirim';
+    }
+  }
+
+  chatBtn.addEventListener('click', sendChat);
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChat();
+    }
+  });
+  chatClear.addEventListener('click', () => {
+    chatHistory.length = 0;
+    chatLog.innerHTML = '<div class="bd-ai-msg bd-ai-msg-bot">Riwayat percakapan dibersihkan. Silakan ajukan pertanyaan baru.</div>';
+  });
+
+  // TAB 3: Ringkas & Cek Catatan
+  const reviewInput = document.getElementById('bd-ai-review-input');
+  const reviewLoad = document.getElementById('bd-ai-review-load');
+  const reviewBtn = document.getElementById('bd-ai-review-btn');
+  const reviewOut = document.getElementById('bd-ai-review-out');
+
+  reviewLoad.addEventListener('click', () => {
+    if (typeof window.getBukuDesaContext === 'function') {
+      const ctx = window.getBukuDesaContext();
+      reviewInput.value = typeof ctx === 'string' ? ctx : JSON.stringify(ctx, null, 2);
+      reviewOut.innerHTML = '<div class="bd-ai-ok">Data dari aplikasi berhasil dimuat.</div>';
+    } else {
+      reviewOut.innerHTML = '<div class="bd-ai-err">Hook window.getBukuDesaContext belum dipasang. Tempel baris transaksi secara manual di kotak teks.</div>';
+    }
+  });
+
+  reviewBtn.addEventListener('click', async () => {
+    const rawData = reviewInput.value.trim();
+    if (!rawData) {
+      reviewOut.innerHTML = '<div class="bd-ai-err">Masukkan atau tempel catatan transaksi terlebih dahulu.</div>';
+      return;
+    }
+    reviewBtn.disabled = true;
+    reviewBtn.textContent = 'Menganalisis...';
+    reviewOut.innerHTML = '';
+
+    const prompt = [
+      'Periksa daftar/ringkasan transaksi keuangan desa berikut secara ringkas dalam Bahasa Indonesia:',
+      '1. Ringkas poin utama transaksi yang tercantum (ingatkan bahwa total angka final harus diverifikasi ulang pada aplikasi).',
+      '2. Tandai entri yang terlihat belum lengkap (mis. tanpa nomor bukti/ref, tanpa tanggal, atau potensi kewajiban pajak PPh/PPN yang perlu dicek).',
+      '3. Susun 1 paragraf singkat draf catatan penutup BKU/LPJ.',
+      '',
+      'Data:',
+      rawData
+    ].join('\n');
+
+    try {
+      const reply = await callBukuDesaAI(prompt, SYSTEM_CHAT);
+      reviewOut.innerHTML = `<div class="bd-ai-result">${bdAiEsc(reply)}</div>`;
+    } catch (err) {
+      reviewOut.innerHTML = `<div class="bd-ai-err">${bdAiEsc(err.message)}</div>`;
+    } finally {
+      reviewBtn.disabled = false;
+      reviewBtn.textContent = 'Analisis Cepat';
+    }
+  });
+})();
+</script>
+<!-- === AKHIR WIDGET AI BUKUDESA === -->
 </body>
 </html>
