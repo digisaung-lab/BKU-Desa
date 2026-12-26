@@ -1,0 +1,3471 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BukuDesa Sindangsari — Pembukuan Kaur Keuangan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafb;
+      --text: #152230;
+      --text-soft: #435364;
+      --muted: #657688;
+      --line: #dfe6ea;
+      --line-soft: #edf1f4;
+      --green: #07815e;
+      --green-deep: #066147;
+      --green-dark: #044a36;
+      --green-soft: #e6f5ef;
+      --green-border: #bfe5d6;
+      --orange: #df5b2c;
+      --orange-soft: #fdf1ec;
+      --amber: #b4690e;
+      --amber-soft: #fef6e7;
+      --red: #c2362a;
+      --red-soft: #fdeeee;
+      --blue: #1d64a8;
+      --blue-soft: #edf4fc;
+      --shadow-sm: 0 1px 2px rgba(15, 35, 50, .05);
+      --shadow-md: 0 6px 20px rgba(15, 35, 50, .07);
+      --shadow-lg: 0 18px 48px rgba(12, 28, 42, .16);
+      --radius: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --sidebar-w: 262px;
+      --topbar-h: 66px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--green); }
+    .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 20px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0a9970, #066147);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(7, 129, 94, .26);
+    }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -.02em; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+    .nav-section { padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      padding: 6px 12px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font-weight: 550;
+      font-size: 13.5px;
+      text-align: left;
+      transition: background .15s, color .15s;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: var(--green-soft);
+      color: var(--green-deep);
+      font-weight: 650;
+    }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .9; }
+    .nav-badge {
+      margin-left: auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .sidebar-spacer { flex: 1; }
+    .sidebar-card {
+      margin: 12px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: linear-gradient(160deg, #eff8f4, #e3f2ec);
+      border: 1px solid var(--green-border);
+      position: relative;
+      overflow: hidden;
+    }
+    .sidebar-card-title { font-size: 12px; font-weight: 700; color: var(--green-dark); }
+    .sidebar-card-sub { font-size: 11.5px; color: #2b5a4a; margin-top: 2px; line-height: 1.4; }
+    .sidebar-village-art {
+      display: block;
+      width: 100%;
+      height: 54px;
+      margin-top: 6px;
+      opacity: .9;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 34, .42);
+      z-index: 39;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    /* Main Content */
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: var(--topbar-h);
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .topbar-title-wrap { min-width: 0; flex: 1; }
+    .topbar-title { font-size: 18px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
+    .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-soft);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sync-pill:hover { background: var(--surface-2); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .sync-pill[data-state="ok"] { border-color: var(--green-border); background: var(--green-soft); color: var(--green-deep); }
+    .sync-pill[data-state="ok"] .sync-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(7, 129, 94, .18); }
+    .sync-pill[data-state="sync"] { border-color: #f3d59c; background: var(--amber-soft); color: var(--amber); }
+    .sync-pill[data-state="sync"] .sync-dot { background: #e08d10; animation: pulse 1.2s infinite; }
+    .sync-pill[data-state="err"] { border-color: #f1beb9; background: var(--red-soft); color: var(--red); }
+    .sync-pill[data-state="err"] .sync-dot { background: var(--red); }
+    .sync-pill[data-state="demo"] { border-color: #f3d59c; background: var(--amber-soft); color: var(--amber); }
+    .sync-pill[data-state="demo"] .sync-dot { background: #d97706; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+    .mode-banner {
+      margin: 16px 24px 0;
+      padding: 11px 15px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .mode-banner.demo { background: var(--amber-soft); border: 1px solid #f2d193; color: #7e4706; }
+    .mode-banner.info { background: var(--blue-soft); border: 1px solid #c5dcf3; color: #16497a; }
+    .mode-banner.err { background: var(--red-soft); border: 1px solid #f0c2bd; color: #8c231a; }
+
+    .content { padding: 20px 24px 40px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.2;
+      transition: background .15s, border-color .15s, transform .08s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary { background: var(--green); color: #fff; box-shadow: 0 2px 6px rgba(7, 129, 94, .22); }
+    .btn-primary:hover { background: var(--green-deep); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .btn-secondary:hover { background: var(--surface-2); border-color: #cbd5dc; }
+    .btn-soft { background: var(--green-soft); color: var(--green-deep); border-color: var(--green-border); }
+    .btn-soft:hover { background: #d6efe5; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #f0c2bd; }
+    .btn-danger:hover { background: #fbd8d5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 8px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Dashboard Grid */
+    .dash-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #07815e 0%, #055941 100%);
+      color: #fff;
+      border: 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 178px;
+      box-shadow: 0 12px 28px rgba(6, 97, 71, .22);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 70%);
+      right: -65px;
+      top: -85px;
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, .86);
+      font-weight: 500;
+    }
+    .hero-eye {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .hero-eye:hover { background: rgba(255, 255, 255, .2); }
+    .hero-value { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.03em; margin: 10px 0 4px; }
+    .hero-meta { font-size: 12px; color: rgba(255, 255, 255, .8); }
+    .hero-splits {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255, 255, 255, .18);
+    }
+    .hero-split-lbl { font-size: 11px; color: rgba(255, 255, 255, .75); }
+    .hero-split-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 178px;
+    }
+    .stat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .stat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stat-icon.in { background: var(--green-soft); color: var(--green); }
+    .stat-icon.out { background: var(--orange-soft); color: var(--orange); }
+    .stat-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: clamp(20px, 2.2vw, 25px); font-weight: 800; letter-spacing: -.025em; margin-top: 6px; }
+    .stat-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+    .stat-delta.up { background: var(--green-soft); color: var(--green-deep); }
+    .stat-delta.down { background: var(--orange-soft); color: var(--orange); }
+    .stat-delta.flat { background: var(--surface-2); color: var(--muted); }
+    .spark { width: 100%; height: 42px; display: block; margin-top: 8px; }
+
+    .dash-mid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .dash-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    /* Segmented Tabs */
+    .seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    /* Chart */
+    .chart-wrap { position: relative; width: 100%; min-height: 225px; }
+    .chart-svg { width: 100%; height: 225px; display: block; overflow: visible; }
+    .chart-legend { display: flex; gap: 16px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+    .chart-tip {
+      position: absolute;
+      pointer-events: none;
+      background: #142230;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-md);
+      z-index: 5;
+      white-space: nowrap;
+      transform: translate(-50%, -100%);
+      opacity: 0;
+      transition: opacity .12s;
+    }
+    .chart-tip.show { opacity: 1; }
+
+    /* Donut */
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .donut-svg { width: 164px; height: 164px; display: block; }
+    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+    .donut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+    .donut-row-l { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-strip.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sum-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sum-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .sum-val { font-size: 18px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+    .sum-val.green { color: var(--green-deep); }
+    .sum-val.orange { color: var(--orange); }
+    .sum-val.amber { color: var(--amber); }
+
+    /* Toolbar / Filters */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(7, 129, 94, .12);
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+    .search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+    .search-box .input { padding-left: 34px; }
+    .filter-select { width: auto; min-width: 135px; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr.clickable { cursor: pointer; transition: background .12s; }
+    tbody tr.clickable:hover { background: #f4faf7; }
+    th.r, td.r { text-align: right; }
+    th.c, td.c { text-align: center; }
+
+    .tx-desc { font-weight: 600; color: var(--text); }
+    .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; gap: 7px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .b-in { background: var(--green-soft); color: var(--green-deep); }
+    .b-out { background: var(--orange-soft); color: var(--orange); }
+    .b-transfer { background: var(--blue-soft); color: var(--blue); }
+    .b-collect { background: var(--amber-soft); color: var(--amber); }
+    .b-remit { background: #f0ecf8; color: #5b3ca8; }
+    .b-acc { background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--line); }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* Recent list */
+    .recent-list { display: flex; flex-direction: column; }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--line-soft);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .recent-item:last-child { border-bottom: 0; }
+    .recent-item:hover { background: var(--surface-2); }
+    .recent-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .recent-body { min-width: 0; flex: 1; }
+    .recent-title { font-weight: 600; font-size: 13px; }
+    .recent-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .recent-amt { font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+    /* Tax Breakdown Grid */
+    .tax-rekap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tax-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tax-box-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .tax-box-name { font-weight: 700; font-size: 13px; }
+    .tax-box-nums { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .tax-box-sisa { font-size: 16px; font-weight: 800; color: var(--amber); }
+    .tax-box-sisa.zero { color: var(--green-deep); }
+
+    /* Report Paper */
+    .report-paper {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kop {
+      text-align: center;
+      border-bottom: 3px double var(--text);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .kop-l1 { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .kop-l2 { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .kop-l3 { font-size: 18px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; margin-top: 2px; }
+    .kop-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .report-title-block { text-align: center; margin-bottom: 16px; }
+    .report-title { font-size: 15.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+    .report-period { font-size: 12.5px; color: var(--text-soft); margin-top: 3px; }
+    .report-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .sig-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 34px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .sig-space { height: 64px; }
+    .sig-name { font-weight: 700; text-decoration: underline; }
+
+    /* Settings & Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .label { font-size: 12px; font-weight: 650; color: var(--text-soft); }
+    .hint { font-size: 11.5px; color: var(--muted); }
+    .field-err { font-size: 11.5px; color: var(--red); font-weight: 600; }
+
+    .settings-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .code-box {
+      background: #10202b;
+      color: #d8f2e8;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 8px 0;
+    }
+
+    /* Accordion Help */
+    .accordion { display: flex; flex-direction: column; gap: 10px; }
+    .acc-item { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+    .acc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .acc-head:hover { background: var(--surface-2); }
+    .acc-body { padding: 0 16px 15px; font-size: 13px; color: var(--text-soft); line-height: 1.6; display: none; }
+    .acc-item.open .acc-body { display: block; }
+    .acc-item.open .acc-chev { transform: rotate(180deg); }
+    .acc-chev { width: 18px; height: 18px; color: var(--muted); transition: transform .18s; flex-shrink: 0; }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 36px 18px; color: var(--muted); }
+    .empty-ico {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+    .empty-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .empty-sub { font-size: 12.5px; margin-top: 4px; max-width: 380px; margin-inline: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 24, 36, .48);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 610px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal.sm { max-width: 440px; }
+    .modal-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+    .modal-title { font-size: 16.5px; font-weight: 750; margin: 0; }
+    .modal-body { padding: 18px 22px; }
+    .modal-foot {
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+    }
+
+    .kind-pills {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .kind-pill {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-soft);
+      text-align: center;
+      transition: all .14s;
+    }
+    .kind-pill:hover { border-color: #b7c6ce; }
+    .kind-pill.active[data-k="in"] { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+    .kind-pill.active[data-k="out"] { border-color: var(--orange); background: var(--orange-soft); color: var(--orange); }
+    .kind-pill.active[data-k="transfer"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .kind-pill.active[data-k="collect"] { border-color: #d97706; background: var(--amber-soft); color: var(--amber); }
+    .kind-pill.active[data-k="remit"] { border-color: #6d4bc4; background: #f0ecf8; color: #5b3ca8; }
+
+    /* Receipt Preview */
+    .receipt-box {
+      border: 1.5px dashed #b9c5cd;
+      border-radius: 12px;
+      padding: 20px;
+      background: #fff;
+    }
+    .receipt-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+    .receipt-row:last-child { border-bottom: 0; }
+    .receipt-lbl { color: var(--muted); }
+    .receipt-val { font-weight: 600; text-align: right; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+    .toast {
+      background: #142230;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideUp .18s ease-out;
+    }
+    .toast.ok { background: var(--green-dark); }
+    .toast.err { background: #8f241b; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .dash-top { grid-template-columns: 1fr 1fr; }
+      .hero-card { grid-column: 1 / -1; }
+      .dash-mid, .dash-bottom, .settings-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-105%);
+        transition: transform .22s ease;
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+      .topbar { padding: 10px 14px; }
+      .content { padding: 14px 14px 36px; }
+      .mode-banner { margin: 12px 14px 0; }
+      .sync-text { display: none; }
+      .sync-pill { padding: 6px 9px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .kind-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-paper { padding: 18px 14px; }
+    }
+    @media (max-width: 560px) {
+      .dash-top { grid-template-columns: 1fr; }
+      .summary-strip, .summary-strip.cols-3 { grid-template-columns: 1fr; }
+      .hero-splits { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .hero-split-val { font-size: 11.5px; }
+      .sig-row { grid-template-columns: 1fr; gap: 22px; }
+      .btn-label-hide-sm { display: none; }
+    }
+
+    /* Print Styles */
+    @page { size: A4 landscape; margin: 12mm; }
+    @media print {
+      body { background: #fff !important; font-size: 11px !important; }
+      .sidebar, .sidebar-backdrop, .topbar, .mode-banner, .toast-stack, .no-print { display: none !important; }
+      .app-shell { display: block !important; }
+      .content { padding: 0 !important; max-width: none !important; }
+      .report-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+      .table-wrap { border-color: #333 !important; border-radius: 0 !important; overflow: visible !important; }
+      th, td { padding: 6px 7px !important; border-color: #aaa !important; font-size: 10.5px !important; }
+      th { background: #eef1f3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sig-row { page-break-inside: avoid; }
+      body.print-receipt .main { display: none !important; }
+      body.print-receipt .modal-backdrop:not(.receipt-backdrop) { display: none !important; }
+      body.print-receipt .receipt-backdrop { position: static !important; background: #fff !important; padding: 0 !important; }
+      body.print-receipt .receipt-backdrop .modal { box-shadow: none !important; max-width: 100% !important; max-height: none !important; }
+      body.print-receipt .receipt-backdrop .modal-head, body.print-receipt .receipt-backdrop .modal-foot { display: none !important; }
+      body.print-receipt .receipt-box { border: 1px solid #333 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M8 7h8M8 11h5"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="brand-title">BukuDesa</div>
+          <div class="brand-sub truncate" id="sidebarVillage">Desa Sindangsari · 2026</div>
+        </div>
+      </div>
+
+      <nav class="nav-section" aria-label="Menu utama">
+        <div class="nav-label">Pembukuan</div>
+        <button class="nav-item active" data-nav="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dasbor
+        </button>
+        <button class="nav-item" data-nav="cashbook">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 8h6M9 12h6"/></svg>
+          Buku Kas Umum
+        </button>
+        <button class="nav-item" data-nav="bank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3L2 8h20L12 3z"/></svg>
+          Buku Bank
+        </button>
+        <button class="nav-item" data-nav="tax">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17V7"/></svg>
+          Buku Pajak
+          <span class="nav-badge hidden" id="navTaxBadge">0</span>
+        </button>
+        <button class="nav-item" data-nav="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>
+          Laporan &amp; Cetak
+        </button>
+
+        <div class="nav-label" style="margin-top:8px;">Sistem</div>
+        <button class="nav-item" data-nav="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Pengaturan &amp; Cloud
+        </button>
+        <button class="nav-item" data-nav="help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+          Panduan
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">SaungDIGI · Keuangan Desa</div>
+        <div class="sidebar-card-sub" id="sidebarClerk">Kaur Keuangan: Nana Rukmana</div>
+        <svg class="sidebar-village-art" viewBox="0 0 220 54" fill="none" aria-hidden="true">
+          <path d="M0 44 Q40 24 85 38 T170 30 T220 40 V54 H0 Z" fill="#cbe8dc"/>
+          <path d="M0 47 Q55 34 115 44 T220 42 V54 H0 Z" fill="#9fd6c0"/>
+          <rect x="44" y="29" width="22" height="17" rx="1.5" fill="#fff"/>
+          <path d="M40 30 L55 19 L70 30 Z" fill="#07815e"/>
+          <rect x="52" y="36" width="6" height="10" fill="#07815e"/>
+          <rect x="74" y="33" width="16" height="13" rx="1" fill="#fff"/>
+          <path d="M71 34 L82 26 L93 34 Z" fill="#0a9970"/>
+          <circle cx="164" cy="24" r="9" fill="#07815e" opacity=".85"/>
+          <rect x="163" y="31" width="2.5" height="13" fill="#066147"/>
+          <circle cx="182" cy="28" r="7" fill="#0a9970" opacity=".8"/>
+          <rect x="181" y="33" width="2" height="11" fill="#066147"/>
+        </svg>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar-title-wrap">
+          <div class="topbar-title truncate" id="topbarTitle">Dasbor Keuangan</div>
+          <div class="topbar-sub truncate" id="topbarSub">Pemerintah Desa Sindangsari, Kec. Cikaum, Kab. Subang</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="sync-pill" id="syncPill" data-state="sync" title="Lihat status sinkronisasi Firebase">
+            <span class="sync-dot"></span>
+            <span class="sync-text" id="syncText">Menghubungkan...</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnAddTop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="btn-label-hide-sm">Catat Transaksi</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="modeBannerWrap"></div>
+
+      <main class="content" id="viewRoot"></main>
+    </div>
+  </div>
+
+  <!-- Transaction Modal -->
+  <div class="modal-backdrop hidden" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="txModalTitle">Catat Transaksi</h2>
+        <button type="button" class="btn btn-secondary btn-icon" id="txModalClose" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="txForm" novalidate>
+        <div class="modal-body">
+          <div class="kind-pills" id="kindPills">
+            <button type="button" class="kind-pill" data-k="in">Penerimaan</button>
+            <button type="button" class="kind-pill" data-k="out">Pengeluaran</button>
+            <button type="button" class="kind-pill" data-k="transfer">Pindah Buku</button>
+            <button type="button" class="kind-pill" data-k="collect">Pungut Pajak</button>
+            <button type="button" class="kind-pill" data-k="remit">Setor Pajak</button>
+          </div>
+          <div id="kindHint" class="hint" style="margin-bottom:14px;padding:9px 11px;background:var(--surface-2);border-radius:9px;border:1px solid var(--line-soft);"></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="txDate">Tanggal *</label>
+              <input class="input" type="date" id="txDate" required>
+            </div>
+            <div class="field">
+              <label class="label" for="txRef">Nomor Bukti *</label>
+              <input class="input mono" type="text" id="txRef" maxlength="40" placeholder="BKM-001" required>
+            </div>
+            <div class="field">
+              <label class="label" for="txAmount">Nominal (Rupiah) *</label>
+              <input class="input num" type="text" inputmode="numeric" id="txAmount" placeholder="Contoh: 1.500.000" required>
+            </div>
+            <div class="field">
+              <label class="label" id="txAccountLbl" for="txAccount">Rekening Kas *</label>
+              <select class="select" id="txAccount">
+                <option value="bank">Kas Bank (Rekening Kas Desa)</option>
+                <option value="cash">Kas Tunai (Brankas Desa)</option>
+              </select>
+            </div>
+            <div class="field full hidden" id="txTaxTypeWrap">
+              <label class="label" for="txTaxType">Jenis Pajak *</label>
+              <select class="select" id="txTaxType">
+                <option value="">— Pilih jenis pajak —</option>
+                <option value="PPN">PPN</option>
+                <option value="PPh 21">PPh 21</option>
+                <option value="PPh 22">PPh 22</option>
+                <option value="PPh 23">PPh 23</option>
+                <option value="PPh 4 ayat (2)">PPh 4 ayat (2)</option>
+                <option value="Pajak daerah">Pajak daerah</option>
+                <option value="Pajak lainnya">Pajak lainnya</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label class="label" for="txDesc">Uraian Transaksi *</label>
+              <textarea class="textarea" id="txDesc" rows="2" maxlength="220" placeholder="Contoh: Pencairan Dana Desa Tahap I / Pembelian ATK kantor desa" required></textarea>
+            </div>
+            <div class="field">
+              <label class="label" for="txSource">Sumber Dana</label>
+              <input class="input" type="text" id="txSource" maxlength="60" list="sourceSuggestions" placeholder="DD, ADD, PADes, dll.">
+              <datalist id="sourceSuggestions">
+                <option value="DD (Dana Desa)">
+                <option value="ADD (Alokasi Dana Desa)">
+                <option value="PADes">
+                <option value="PBH (Bagi Hasil Pajak & Retribusi)">
+                <option value="BKK / Bankeu Provinsi">
+                <option value="BKK / Bankeu Kabupaten">
+                <option value="Swadaya / Lain-lain">
+              </datalist>
+            </div>
+            <div class="field">
+              <label class="label" for="txCode">Kode Rekening APBDes</label>
+              <input class="input mono" type="text" id="txCode" maxlength="40" placeholder="Contoh: 4.2.1 / 5.2.1.01">
+            </div>
+            <div class="field full">
+              <label class="label" for="txParty">Penerima / Penyetor / Pihak Terkait</label>
+              <input class="input" type="text" id="txParty" maxlength="100" placeholder="Nama toko, penyedia, bendahara, atau instansi">
+            </div>
+          </div>
+
+          <div id="txFormErr" class="field-err hidden" style="margin-top:12px;padding:9px 12px;background:var(--red-soft);border:1px solid #f0c2bd;border-radius:9px;"></div>
+        </div>
+        <div class="modal-foot">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger hidden" id="txDeleteBtn">Hapus</button>
+            <button type="button" class="btn btn-secondary hidden" id="txPrintReceiptBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Cetak Bukti
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button type="button" class="btn btn-secondary" id="txCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary" id="txSaveBtn">Simpan Transaksi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop receipt-backdrop hidden" id="receiptModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">Bukti Transaksi Kas Desa</h2>
+        <button type="button" class="btn btn-secondary btn-icon" id="receiptCloseBtn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="receiptBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="receiptBackBtn">Tutup</button>
+        <button type="button" class="btn btn-primary" id="receiptPrintBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Cetak Bukti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmBackdrop" role="dialog" aria-modal="true">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">Konfirmasi</h2>
+      </div>
+      <div class="modal-body" id="confirmMsg" style="color:var(--text-soft);font-size:13.5px;"></div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="confirmCancel">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden">
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================
+    // KONFIGURASI FIREBASE (SAUNGDIGI) & DEFAULT DESA
+    // =========================================================
+    const FIREBASE_SDK_VER = "13.5.1";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDz1S_OgoIqKwy5AUihH9KYjjDxe0zDqfk",
+      authDomain: "saungdigi-b3c19.firebaseapp.com",
+      projectId: "saungdigi-b3c19",
+      appId: "1:785670280194:web:d43d7936fd746a890dc31b"
+    };
+    const META_DOC_PATH = ["artifacts", "sindangsari", "bukudesa", "meta"];
+    const ITEMS_COL_PATH = ["artifacts", "sindangsari", "bukudesa_items"];
+
+    const STORAGE_REAL = "bukudesa-sindangsari-real-v1";
+    const STORAGE_DEMO = "bukudesa-sindangsari-demo-v1";
+    const STORAGE_MODE = "bukudesa-sindangsari-mode-v1";
+    const STORAGE_HIDE = "bukudesa-sindangsari-hide-v1";
+
+    const MAX_AMOUNT = 999999999999999;
+    const MAX_BATCH_OPS = 450;
+    const PAGE_SIZE = 15;
+
+    const DEFAULT_PROFILE = {
+      village: "Sindangsari",
+      district: "Cikaum",
+      regency: "Subang",
+      clerk: "Nana Rukmana",
+      head: "Saepudin",
+      year: 2026,
+      cash: 0,
+      bank: 0,
+      tax: 0
+    };
+
+    const TAX_TYPES = ["PPN", "PPh 21", "PPh 22", "PPh 23", "PPh 4 ayat (2)", "Pajak daerah", "Pajak lainnya"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const MONTHS_FULL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    const KIND_META = {
+      in: {
+        label: "Penerimaan",
+        prefix: "BKM",
+        badge: "b-in",
+        hint: "Uang masuk ke Kas Tunai atau Kas Bank (mis. pencairan DD, ADD, PADes, bagi hasil, atau bantuan keuangan)."
+      },
+      out: {
+        label: "Pengeluaran",
+        prefix: "BKK",
+        badge: "b-out",
+        hint: "Pembayaran belanja desa dari Kas Tunai atau Kas Bank. Jika ada potongan pajak, catat belanja secara bruto di sini, lalu catat pungutan pajaknya melalui jenis Pungut Pajak."
+      },
+      transfer: {
+        label: "Pindah Buku",
+        prefix: "PB",
+        badge: "b-transfer",
+        hint: "Memindahkan dana antara Kas Bank dan Kas Tunai (total kas desa tidak berubah). Pilih rekening tujuan pemindahan."
+      },
+      collect: {
+        label: "Pungut Pajak",
+        prefix: "PJK",
+        badge: "b-collect",
+        hint: "Menambah kewajiban pajak belum disetor sekaligus mengembalikan nominal potongan ke rekening kas/bank (skema bruto). Pastikan jenis pajak dipilih."
+      },
+      remit: {
+        label: "Setor Pajak",
+        prefix: "SSP",
+        badge: "b-remit",
+        hint: "Penyetoran pajak ke kas negara/daerah. Mengurangi saldo kas/bank dan mengurangi saldo kewajiban pajak belum disetor."
+      }
+    };
+
+    const FIRESTORE_RULES_SNIPPET = `match /artifacts/sindangsari/bukudesa/{docId} {
+  allow read, write: if request.auth != null;
+}
+match /artifacts/sindangsari/bukudesa_items/{itemId} {
+  allow read, write: if request.auth != null;
+}`;
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtRp(n, mask = false) {
+      if (mask) return "Rp •••••••";
+      const val = Math.round(Number(n) || 0);
+      const neg = val < 0;
+      return (neg ? "-Rp " : "Rp ") + Math.abs(val).toLocaleString("id-ID");
+    }
+
+    function fmtNum(n) {
+      return Math.round(Number(n) || 0).toLocaleString("id-ID");
+    }
+
+    function fmtShortRp(n) {
+      const a = Math.abs(Number(n) || 0);
+      const s = n < 0 ? "-" : "";
+      if (a >= 1e9) return s + (a / 1e9).toFixed(1).replace(/\.0$/, "").replace(".", ",") + " M";
+      if (a >= 1e6) return s + (a / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + " jt";
+      if (a >= 1e3) return s + (a / 1e3).toFixed(0) + " rb";
+      return s + String(Math.round(a));
+    }
+
+    function parseRp(str) {
+      const clean = String(str ?? "").replace(/[^\d]/g, "");
+      if (!clean) return NaN;
+      const n = Number(clean);
+      return Number.isSafeInteger(n) ? n : NaN;
+    }
+
+    function isValidDateStr(s) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
+      const [y, m, d] = s.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function fmtDate(iso) {
+      if (!isValidDateStr(iso)) return String(iso || "—");
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${d} ${MONTHS[m - 1]} ${y}`;
+    }
+
+    function fmtDateFull(iso) {
+      if (!isValidDateStr(iso)) return String(iso || "—");
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${d} ${MONTHS_FULL[m - 1]} ${y}`;
+    }
+
+    function uidGen() {
+      if (crypto?.randomUUID) return "tx-" + crypto.randomUUID().slice(0, 12);
+      return "tx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function cleanProfile(p) {
+      const yearNum = Number(p?.year);
+      return {
+        village: String(p?.village ?? DEFAULT_PROFILE.village).trim() || DEFAULT_PROFILE.village,
+        district: String(p?.district ?? DEFAULT_PROFILE.district).trim() || DEFAULT_PROFILE.district,
+        regency: String(p?.regency ?? DEFAULT_PROFILE.regency).trim() || DEFAULT_PROFILE.regency,
+        clerk: String(p?.clerk ?? DEFAULT_PROFILE.clerk).trim() || DEFAULT_PROFILE.clerk,
+        head: String(p?.head ?? DEFAULT_PROFILE.head).trim() || DEFAULT_PROFILE.head,
+        year: Number.isInteger(yearNum) && yearNum >= 2000 && yearNum <= 2100 ? yearNum : DEFAULT_PROFILE.year,
+        cash: Math.max(0, Math.round(Number(p?.cash) || 0)),
+        bank: Math.max(0, Math.round(Number(p?.bank) || 0)),
+        tax: Math.max(0, Math.round(Number(p?.tax) || 0))
+      };
+    }
+
+    function cleanItem(it, fallbackSeq = 0) {
+      const seqVal = Number(it?.seq);
+      return {
+        id: String(it?.id || uidGen()),
+        ref: String(it?.ref ?? "").trim(),
+        date: String(it?.date ?? "").trim(),
+        kind: String(it?.kind ?? "in"),
+        desc: String(it?.desc ?? "").trim(),
+        amount: Math.round(Number(it?.amount) || 0),
+        account: it?.account === "cash" ? "cash" : "bank",
+        taxType: String(it?.taxType ?? "").trim(),
+        source: String(it?.source ?? "").trim(),
+        code: String(it?.code ?? "").trim(),
+        party: String(it?.party ?? "").trim(),
+        seq: Number.isFinite(seqVal) && seqVal > 0 ? seqVal : fallbackSeq
+      };
+    }
+
+    function exportItemClean(it) {
+      return {
+        id: it.id,
+        ref: it.ref,
+        date: it.date,
+        kind: it.kind,
+        desc: it.desc,
+        amount: it.amount,
+        account: it.account,
+        taxType: it.taxType || "",
+        source: it.source || "",
+        code: it.code || "",
+        party: it.party || ""
+      };
+    }
+
+    function sortItems(items) {
+      return [...items].sort((a, b) => {
+        const dc = String(a.date).localeCompare(String(b.date));
+        if (dc !== 0) return dc;
+        const sa = Number(a.seq) || 0;
+        const sb = Number(b.seq) || 0;
+        if (sa !== sb) return sa - sb;
+        const rc = String(a.ref).localeCompare(String(b.ref));
+        if (rc !== 0) return rc;
+        return String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    function csvCell(val) {
+      let s = String(val ?? "");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function toast(msg, type = "info") {
+      const stack = $("#toastStack");
+      const el = document.createElement("div");
+      el.className = "toast" + (type === "ok" ? " ok" : type === "err" ? " err" : "");
+      el.innerHTML = `<span>${esc(msg)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .2s"; setTimeout(() => el.remove(), 220); }, 3400);
+    }
+
+    let confirmResolver = null;
+    function askConfirm(title, message, okLabel = "Ya, Lanjutkan", danger = true) {
+      $("#confirmTitle").textContent = title;
+      $("#confirmMsg").innerHTML = message;
+      const okBtn = $("#confirmOk");
+      okBtn.textContent = okLabel;
+      okBtn.className = "btn " + (danger ? "btn-danger" : "btn-primary");
+      $("#confirmBackdrop").classList.remove("hidden");
+      return new Promise((res) => { confirmResolver = res; });
+    }
+    $("#confirmCancel").addEventListener("click", () => {
+      $("#confirmBackdrop").classList.add("hidden");
+      if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+    });
+    $("#confirmOk").addEventListener("click", () => {
+      $("#confirmBackdrop").classList.add("hidden");
+      if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
+    });
+
+    // =========================================================
+    // BOOKKEEPING ENGINE & VALIDATION
+    // =========================================================
+    function computeLedger(profile, items) {
+      const sorted = sortItems(items);
+      let cash = Number(profile.cash) || 0;
+      let bank = Number(profile.bank) || 0;
+      let tax = Number(profile.tax) || 0;
+      let totalIn = 0;
+      let totalOut = 0;
+      let bankIn = 0;
+      let bankOut = 0;
+      let taxCollected = 0;
+      let taxRemitted = 0;
+      const taxByType = {};
+      TAX_TYPES.forEach(t => { taxByType[t] = { collected: 0, remitted: 0, remain: 0 }; });
+
+      const rows = [];
+      let error = null;
+
+      for (const it of sorted) {
+        const amt = Number(it.amount) || 0;
+        let cashDelta = 0, bankDelta = 0, taxDelta = 0;
+        let bkuIn = 0, bkuOut = 0, bankEntryIn = 0, bankEntryOut = 0;
+
+        if (it.kind === "in") {
+          if (it.account === "cash") cashDelta = amt;
+          else { bankDelta = amt; bankEntryIn = amt; bankIn += amt; }
+          bkuIn = amt;
+          totalIn += amt;
+        } else if (it.kind === "out") {
+          if (it.account === "cash") cashDelta = -amt;
+          else { bankDelta = -amt; bankEntryOut = amt; bankOut += amt; }
+          bkuOut = amt;
+          totalOut += amt;
+        } else if (it.kind === "transfer") {
+          if (it.account === "cash") {
+            bankDelta = -amt; cashDelta = amt; bankEntryOut = amt; bankOut += amt;
+          } else {
+            cashDelta = -amt; bankDelta = amt; bankEntryIn = amt; bankIn += amt;
+          }
+        } else if (it.kind === "collect") {
+          taxDelta = amt;
+          if (it.account === "cash") cashDelta = amt;
+          else { bankDelta = amt; bankEntryIn = amt; bankIn += amt; }
+          bkuIn = amt;
+          totalIn += amt;
+          taxCollected += amt;
+          const tk = TAX_TYPES.includes(it.taxType) ? it.taxType : "Pajak lainnya";
+          taxByType[tk].collected += amt;
+        } else if (it.kind === "remit") {
+          taxDelta = -amt;
+          if (it.account === "cash") cashDelta = -amt;
+          else { bankDelta = -amt; bankEntryOut = amt; bankOut += amt; }
+          bkuOut = amt;
+          totalOut += amt;
+          taxRemitted += amt;
+          const tk = TAX_TYPES.includes(it.taxType) ? it.taxType : "Pajak lainnya";
+          taxByType[tk].remitted += amt;
+        }
+
+        cash += cashDelta;
+        bank += bankDelta;
+        tax += taxDelta;
+
+        if (!error) {
+          if (cash < 0) error = `Saldo Kas Tunai menjadi negatif (${fmtRp(cash)}) pada ${fmtDate(it.date)} (${it.ref}).`;
+          else if (bank < 0) error = `Saldo Kas Bank menjadi negatif (${fmtRp(bank)}) pada ${fmtDate(it.date)} (${it.ref}).`;
+          else if (tax < 0) error = `Saldo Pajak Belum Disetor menjadi negatif (${fmtRp(tax)}) pada ${fmtDate(it.date)} (${it.ref}).`;
+          else if (tax > cash + bank) error = `Kewajiban pajak (${fmtRp(tax)}) melebihi total kas desa (${fmtRp(cash + bank)}) pada ${fmtDate(it.date)} (${it.ref}).`;
+        }
+
+        rows.push({
+          ...it,
+          cashDelta, bankDelta, taxDelta,
+          bkuIn, bkuOut,
+          bankEntryIn, bankEntryOut,
+          cashAfter: cash,
+          bankAfter: bank,
+          taxAfter: tax,
+          totalAfter: cash + bank
+        });
+      }
+
+      for (const k of Object.keys(taxByType)) {
+        taxByType[k].remain = taxByType[k].collected - taxByType[k].remitted;
+      }
+
+      return {
+        rows,
+        error,
+        opening: {
+          cash: Number(profile.cash) || 0,
+          bank: Number(profile.bank) || 0,
+          tax: Number(profile.tax) || 0,
+          total: (Number(profile.cash) || 0) + (Number(profile.bank) || 0)
+        },
+        closing: {
+          cash,
+          bank,
+          tax,
+          total: cash + bank,
+          net: cash + bank - tax
+        },
+        totals: { totalIn, totalOut, bankIn, bankOut, taxCollected, taxRemitted },
+        taxByType
+      };
+    }
+
+    function validateCandidateLedger(profile, items) {
+      if (profile.tax > profile.cash + profile.bank) {
+        return `Saldo awal pajak belum disetor (${fmtRp(profile.tax)}) melebihi total saldo awal kas (${fmtRp(profile.cash + profile.bank)}).`;
+      }
+      const seenRefs = new Set();
+      for (const it of items) {
+        if (!KIND_META[it.kind]) return `Jenis transaksi tidak dikenal pada bukti ${it.ref || it.id}.`;
+        if (it.account !== "cash" && it.account !== "bank") return `Rekening tidak valid pada bukti ${it.ref || it.id}.`;
+        if (!isValidDateStr(it.date)) return `Tanggal tidak valid pada bukti ${it.ref || it.id}.`;
+        if (Number(it.date.slice(0, 4)) < profile.year) {
+          return `Tanggal transaksi (${fmtDate(it.date)}) lebih awal dari tahun mulai pembukuan (${profile.year}).`;
+        }
+        if (!it.ref || !it.ref.trim()) return "Nomor bukti wajib diisi.";
+        const refKey = `${it.date.slice(0, 4)}|${it.ref.trim().toLowerCase()}`;
+        if (seenRefs.has(refKey)) {
+          return `Nomor bukti "${it.ref.trim()}" sudah dipakai pada tahun ${it.date.slice(0, 4)}.`;
+        }
+        seenRefs.add(refKey);
+        if (!Number.isSafeInteger(it.amount) || it.amount < 1 || it.amount > MAX_AMOUNT) {
+          return `Nominal pada bukti ${it.ref} harus bilangan bulat rupiah antara 1 hingga 999.999.999.999.999.`;
+        }
+        if (!it.desc || !it.desc.trim()) return `Uraian transaksi wajib diisi pada bukti ${it.ref}.`;
+        if ((it.kind === "collect" || it.kind === "remit") && !TAX_TYPES.includes(it.taxType)) {
+          return `Jenis pajak wajib dipilih pada bukti ${it.ref}.`;
+        }
+      }
+      const check = computeLedger(profile, items);
+      return check.error;
+    }
+
+    function suggestRef(kind, dateStr, items) {
+      const prefix = KIND_META[kind]?.prefix || "TRX";
+      const yr = isValidDateStr(dateStr) ? dateStr.slice(0, 4) : String(getActiveData().profile.year);
+      let maxN = 0;
+      const re = new RegExp(`^${prefix}-(\\d+)$`, "i");
+      for (const it of items) {
+        if (String(it.date).slice(0, 4) !== yr) continue;
+        const m = String(it.ref).trim().match(re);
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+      }
+      return `${prefix}-${String(maxN + 1).padStart(3, "0")}`;
+    }
+
+    // =========================================================
+    // SAMPLE DATA (MODE CONTOH — TERPISAH DARI FIREBASE)
+    // =========================================================
+    function buildDemoData() {
+      const yr = 2026;
+      const profile = {
+        ...DEFAULT_PROFILE,
+        year: yr,
+        cash: 3500000,
+        bank: 48500000,
+        tax: 0
+      };
+      const raw = [
+        { date: `${yr}-01-12`, kind: "in", ref: "BKM-001", amount: 185000000, account: "bank", source: "DD (Dana Desa)", code: "4.2.1", party: "RKUD Kab. Subang", desc: "Pencairan Dana Desa (DD) Tahap I" },
+        { date: `${yr}-01-20`, kind: "transfer", ref: "PB-001", amount: 18000000, account: "cash", source: "DD (Dana Desa)", code: "", party: "Bank BJB", desc: "Tarik tunai kas untuk operasional kegiatan desa" },
+        { date: `${yr}-01-26`, kind: "out", ref: "BKK-001", amount: 12450000, account: "cash", source: "DD (Dana Desa)", code: "5.2.1.01", party: "Toko Jaya ATK", desc: "Belanja ATK, kertas, dan perlengkapan kantor desa" },
+        { date: `${yr}-01-26`, kind: "collect", ref: "PJK-001", amount: 1233784, account: "cash", taxType: "PPN", source: "DD (Dana Desa)", code: "", party: "Toko Jaya ATK", desc: "Pungut PPN belanja ATK kantor desa" },
+        { date: `${yr}-02-04`, kind: "in", ref: "BKM-002", amount: 74000000, account: "bank", source: "ADD (Alokasi Dana Desa)", code: "4.2.2", party: "RKUD Kab. Subang", desc: "Pencairan ADD Triwulan I" },
+        { date: `${yr}-02-10`, kind: "remit", ref: "SSP-001", amount: 1233784, account: "cash", taxType: "PPN", source: "DD (Dana Desa)", code: "", party: "Kas Negara / Bank Persepsi", desc: "Setoran PPN belanja ATK bulan Januari" },
+        { date: `${yr}-02-18`, kind: "out", ref: "BKK-002", amount: 34200000, account: "bank", source: "ADD (Alokasi Dana Desa)", code: "5.1.1", party: "Perangkat Desa Sindangsari", desc: "Pembayaran Siltap dan tunjangan perangkat desa" },
+        { date: `${yr}-03-08`, kind: "out", ref: "BKK-003", amount: 52000000, account: "bank", source: "DD (Dana Desa)", code: "5.2.2.05", party: "TB Makmur Jaya", desc: "Pengadaan material rabat beton jalan lingkungan Dusun I" },
+        { date: `${yr}-03-08`, kind: "collect", ref: "PJK-002", amount: 5153153, account: "bank", taxType: "PPN", source: "DD (Dana Desa)", code: "", party: "TB Makmur Jaya", desc: "Pungut PPN pengadaan material rabat beton" },
+        { date: `${yr}-03-08`, kind: "collect", ref: "PJK-003", amount: 702703, account: "bank", taxType: "PPh 22", source: "DD (Dana Desa)", code: "", party: "TB Makmur Jaya", desc: "Pungut PPh 22 pengadaan material rabat beton" },
+        { date: `${yr}-03-22`, kind: "remit", ref: "SSP-002", amount: 5153153, account: "bank", taxType: "PPN", source: "DD (Dana Desa)", code: "", party: "Kas Negara", desc: "Setor PPN pengadaan material jalan lingkungan" },
+        { date: `${yr}-04-14`, kind: "in", ref: "BKM-003", amount: 12500000, account: "cash", source: "PADes", code: "4.1.1", party: "Pengelola Aset Desa", desc: "Pendapatan sewa tanah kas desa & retribusi kios" },
+        { date: `${yr}-04-28`, kind: "out", ref: "BKK-004", amount: 6800000, account: "cash", source: "PADes", code: "5.2.4", party: "Posyandu Melati", desc: "Insentif kader posyandu dan PMT balita" },
+        { date: `${yr}-05-15`, kind: "transfer", ref: "PB-002", amount: 5000000, account: "bank", source: "PADes", code: "", party: "Bank BJB", desc: "Setor tunai sisa PADes ke Rekening Kas Desa" },
+        { date: `${yr}-06-11`, kind: "out", ref: "BKK-005", amount: 28500000, account: "bank", source: "ADD (Alokasi Dana Desa)", code: "5.1.2", party: "BPD & RT/RW", desc: "Insentif RT/RW dan operasional BPD semester I" },
+        { date: `${yr}-08-19`, kind: "in", ref: "BKM-004", amount: 112000000, account: "bank", source: "DD (Dana Desa)", code: "4.2.1", party: "RKUD Kab. Subang", desc: "Pencairan Dana Desa (DD) Tahap II" },
+        { date: `${yr}-10-07`, kind: "out", ref: "BKK-006", amount: 46000000, account: "bank", source: "DD (Dana Desa)", code: "5.3.2", party: "CV Karya Mandiri", desc: "Pembangunan saluran drainase blok Timur" },
+        { date: `${yr}-10-07`, kind: "collect", ref: "PJK-004", amount: 828829, account: "bank", taxType: "PPh 23", source: "DD (Dana Desa)", code: "", party: "CV Karya Mandiri", desc: "Pungut PPh 23 jasa konstruksi drainase" },
+        { date: `${yr}-11-18`, kind: "out", ref: "BKK-007", amount: 9200000, account: "cash", source: "DD (Dana Desa)", code: "5.2.5", party: "Panitia Musdes", desc: "Konsumsi dan perlengkapan Musdes RKPDes 2027" },
+        { date: `${yr}-12-10`, kind: "in", ref: "BKM-005", amount: 22400000, account: "bank", source: "PBH (Bagi Hasil Pajak & Retribusi)", code: "4.2.3", party: "RKUD Kab. Subang", desc: "Pencairan Bagi Hasil Pajak & Retribusi Daerah" }
+      ];
+      return {
+        version: 1,
+        profile,
+        items: raw.map((x, idx) => cleanItem({ ...x, id: `demo-${String(idx + 1).padStart(3, "0")}`, seq: idx + 1 }, idx + 1))
+      };
+    }
+
+    // =========================================================
+    // STATE APLIKASI
+    // =========================================================
+    function loadStored(key) {
+      try {
+        const s = localStorage.getItem(key);
+        if (!s) return null;
+        const o = JSON.parse(s);
+        if (!o || typeof o !== "object" || !o.profile || !Array.isArray(o.items)) return null;
+        return {
+          version: 1,
+          profile: cleanProfile(o.profile),
+          items: o.items.map((it, i) => cleanItem(it, i + 1))
+        };
+      } catch { return null; }
+    }
+
+    function saveLocal(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          version: 1,
+          profile: cleanProfile(data.profile),
+          items: data.items.map(it => cleanItem(it, it.seq || 0))
+        }));
+      } catch {}
+    }
+
+    const storedReal = loadStored(STORAGE_REAL);
+    const storedDemo = loadStored(STORAGE_DEMO);
+
+    const state = {
+      route: "home",
+      mode: localStorage.getItem(STORAGE_MODE) === "demo" ? "demo" : "real",
+      hideBalance: localStorage.getItem(STORAGE_HIDE) === "1",
+      chartMonths: 6,
+      real: storedReal || { version: 1, profile: { ...DEFAULT_PROFILE }, items: [] },
+      realInitializedLocal: Boolean(storedReal),
+      demo: storedDemo || buildDemoData(),
+      filters: {
+        cashbook: { q: "", kind: "", account: "", month: "", page: 1 },
+        bank: { q: "", month: "", page: 1 },
+        tax: { q: "", taxType: "", kind: "", page: 1 },
+        reports: { tab: "cashbook", scope: "year", month: String(new Date().getMonth() + 1).padStart(2, "0"), from: "", to: "" }
+      },
+      fb: {
+        state: "sync", // sync | ok | err | local
+        label: "Menghubungkan...",
+        detail: "Memuat Firebase JS SDK v" + FIREBASE_SDK_VER,
+        uid: null,
+        cloudMetaExists: false,
+        cloudItemCount: 0,
+        lastSync: null,
+        errorCode: null,
+        ready: false,
+        metaLoaded: false,
+        itemsLoaded: false,
+        remoteMeta: null,
+        remoteItems: []
+      },
+      editingId: null,
+      editingKind: "in",
+      receiptTxId: null
+    };
+
+    function getActiveData() {
+      return state.mode === "demo" ? state.demo : state.real;
+    }
+
+    function nextSeq(items) {
+      let mx = 0;
+      for (const it of items) mx = Math.max(mx, Number(it.seq) || 0);
+      return Math.max(Date.now(), mx + 1);
+    }
+
+    // =========================================================
+    // FIREBASE REAL-TIME SYNC (DYNAMIC IMPORT — SAFE OFFLINE/FILE://)
+    // =========================================================
+    const fbApi = {
+      db: null,
+      auth: null,
+      fns: null,
+      metaRef: null,
+      itemsCol: null,
+      isPushing: false,
+      unsubMeta: null,
+      unsubItems: null
+    };
+
+    function setFbStatus(st, label, detail = "", errCode = null) {
+      state.fb.state = st;
+      state.fb.label = label;
+      state.fb.detail = detail;
+      state.fb.errorCode = errCode;
+      updateSyncPill();
+    }
+
+    function updateSyncPill() {
+      const pill = $("#syncPill");
+      const txt = $("#syncText");
+      if (!pill || !txt) return;
+      if (state.mode === "demo") {
+        pill.dataset.state = "demo";
+        txt.textContent = "Mode Contoh (Lokal)";
+        return;
+      }
+      pill.dataset.state = state.fb.state === "local" ? "err" : state.fb.state;
+      txt.textContent = state.fb.label;
+    }
+
+    async function initFirebase() {
+      if (location.protocol === "file:") {
+        setFbStatus("local", "Mode Lokal (file://)", "Buka lewat HTTPS/GitHub Pages atau http://localhost agar sinkronisasi Firebase aktif.");
+        return;
+      }
+      setFbStatus("sync", "Menghubungkan...", "Memuat Firebase Firestore (" + FIREBASE_CONFIG.projectId + ")");
+      try {
+        const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}`;
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import(`${base}/firebase-app.js`),
+          import(`${base}/firebase-auth.js`),
+          import(`${base}/firebase-firestore.js`)
+        ]);
+
+        const app = appMod.initializeApp(FIREBASE_CONFIG);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.initializeFirestore(app, {
+          localCache: fsMod.persistentLocalCache({
+            tabManager: fsMod.persistentMultipleTabManager()
+          })
+        });
+
+        fbApi.db = db;
+        fbApi.auth = auth;
+        fbApi.fns = fsMod;
+        fbApi.metaRef = fsMod.doc(db, ...META_DOC_PATH);
+        fbApi.itemsCol = fsMod.collection(db, ...ITEMS_COL_PATH);
+
+        authMod.onAuthStateChanged(auth, (user) => {
+          if (user) {
+            state.fb.uid = user.uid;
+            if (!fbApi.unsubMeta) attachFirestoreListeners();
+          } else {
+            authMod.signInAnonymously(auth).catch((err) => {
+              console.error("Firebase Auth error:", err);
+              const msg = err?.code === "auth/operation-not-allowed"
+                ? "Aktifkan Anonymous Auth"
+                : err?.code === "auth/network-request-failed"
+                  ? "Offline (cache lokal)"
+                  : "Auth gagal";
+              setFbStatus("err", msg, err?.message || String(err), err?.code || "auth-error");
+            });
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setFbStatus("err", "Offline (cache lokal)", "Tidak dapat memuat Firebase SDK. Perubahan tetap tersimpan di perangkat ini.", err?.code || "sdk-load-error");
+      }
+    }
+
+    function attachFirestoreListeners() {
+      const { onSnapshot } = fbApi.fns;
+      setFbStatus("sync", "Menyinkronkan...", "Membaca data cloud SaungDIGI...");
+
+      fbApi.unsubMeta = onSnapshot(fbApi.metaRef, (snap) => {
+        state.fb.metaLoaded = true;
+        state.fb.cloudMetaExists = snap.exists() && Boolean(snap.data()?.profile);
+        state.fb.remoteMeta = snap.exists() ? snap.data() : null;
+        applyRemoteIfReady(snap.metadata.hasPendingWrites);
+      }, (err) => {
+        console.error("Meta snapshot error:", err);
+        const msg = err?.code === "permission-denied" ? "Cek Firestore Rules" : "Koneksi terputus";
+        setFbStatus("err", msg, err?.message || String(err), err?.code || "meta-error");
+      });
+
+      fbApi.unsubItems = onSnapshot(fbApi.itemsCol, (snap) => {
+        state.fb.itemsLoaded = true;
+        const arr = [];
+        let _idx = 0;
+        snap.forEach((d) => {
+          _idx += 1;
+          arr.push(cleanItem({ ...d.data(), id: d.id }, _idx));
+        });
+        state.fb.remoteItems = arr;
+        state.fb.cloudItemCount = arr.length;
+        applyRemoteIfReady(snap.metadata.hasPendingWrites);
+      }, (err) => {
+        console.error("Items snapshot error:", err);
+        const msg = err?.code === "permission-denied" ? "Cek Firestore Rules" : "Koneksi terputus";
+        setFbStatus("err", msg, err?.message || String(err), err?.code || "items-error");
+      });
+    }
+
+    function applyRemoteIfReady(hasPendingWrites) {
+      if (!state.fb.metaLoaded || !state.fb.itemsLoaded) return;
+      state.fb.ready = true;
+      state.fb.lastSync = new Date();
+
+      if (state.fb.cloudMetaExists) {
+        state.real = {
+          version: 1,
+          profile: cleanProfile(state.fb.remoteMeta.profile),
+          items: sortItems(state.fb.remoteItems)
+        };
+        state.realInitializedLocal = true;
+        saveLocal(STORAGE_REAL, state.real);
+        setFbStatus("ok", hasPendingWrites ? "Mengirim ke cloud..." : "Real-time aktif", `Terhubung ke ${FIREBASE_CONFIG.projectId} (${state.real.items.length} transaksi)`);
+      } else {
+        setFbStatus("ok", "Cloud siap (kosong)", "Belum ada dokumen di Firestore. Simpan profil/transaksi atau unggah data lokal untuk memulai sinkronisasi.");
+      }
+
+      if (state.mode === "real") {
+        renderChrome();
+        // Keep active form inputs intact while user is typing in Settings/Tx Modal
+        const modalOpen = !$("#txModalBackdrop").classList.contains("hidden");
+        const activeTag = document.activeElement?.tagName;
+        const editingSettings = state.route === "settings" && (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT");
+        if (!modalOpen && !editingSettings) {
+          renderView();
+        }
+      }
+    }
+
+    async function commitOpsInChunks(ops) {
+      const { writeBatch } = fbApi.fns;
+      for (let i = 0; i < ops.length; i += MAX_BATCH_OPS) {
+        const batch = writeBatch(fbApi.db);
+        for (const op of ops.slice(i, i + MAX_BATCH_OPS)) {
+          if (op.type === "set") batch.set(op.ref, op.data);
+          else if (op.type === "delete") batch.delete(op.ref);
+        }
+        await batch.commit();
+      }
+    }
+
+    async function syncProfileToCloud(profile) {
+      if (!state.fb.ready || !fbApi.db || !state.fb.uid) return false;
+      const { setDoc, serverTimestamp } = fbApi.fns;
+      fbApi.isPushing = true;
+      setFbStatus("sync", "Menyimpan ke cloud...");
+      try {
+        await setDoc(fbApi.metaRef, {
+          version: 1,
+          profile: cleanProfile(profile),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.fb.uid
+        });
+        state.fb.cloudMetaExists = true;
+        state.fb.lastSync = new Date();
+        setFbStatus("ok", "Real-time aktif", "Profil desa tersimpan di Firebase.");
+        return true;
+      } catch (err) {
+        console.error("Push profile error:", err);
+        const msg = err?.code === "permission-denied" ? "Izin ditolak (Rules)" : "Gagal simpan ke cloud";
+        setFbStatus("err", msg, err?.message || String(err), err?.code);
+        toast("Disimpan lokal, gagal kirim ke cloud: " + msg, "err");
+        return false;
+      } finally {
+        fbApi.isPushing = false;
+      }
+    }
+
+    async function upsertTxToCloud(tx, profileIfNoMeta) {
+      if (!state.fb.ready || !fbApi.db || !state.fb.uid) return false;
+      const { doc, serverTimestamp } = fbApi.fns;
+      fbApi.isPushing = true;
+      setFbStatus("sync", "Menyimpan ke cloud...");
+      try {
+        const ops = [];
+        if (!state.fb.cloudMetaExists && profileIfNoMeta) {
+          ops.push({
+            type: "set",
+            ref: fbApi.metaRef,
+            data: {
+              version: 1,
+              profile: cleanProfile(profileIfNoMeta),
+              updatedAt: serverTimestamp(),
+              updatedBy: state.fb.uid
+            }
+          });
+        }
+        ops.push({
+          type: "set",
+          ref: doc(fbApi.itemsCol, tx.id),
+          data: {
+            ...cleanItem(tx, tx.seq || Date.now()),
+            updatedAt: serverTimestamp(),
+            updatedBy: state.fb.uid
+          }
+        });
+        await commitOpsInChunks(ops);
+        state.fb.cloudMetaExists = true;
+        state.fb.lastSync = new Date();
+        setFbStatus("ok", "Real-time aktif", "Transaksi tersinkronisasi real-time.");
+        return true;
+      } catch (err) {
+        console.error("Push tx error:", err);
+        const msg = err?.code === "permission-denied" ? "Izin ditolak (Rules)" : "Gagal kirim ke cloud";
+        setFbStatus("err", msg, err?.message || String(err), err?.code);
+        toast("Tersimpan lokal, gagal kirim ke cloud: " + msg, "err");
+        return false;
+      } finally {
+        fbApi.isPushing = false;
+      }
+    }
+
+    async function deleteTxFromCloud(id) {
+      if (!state.fb.ready || !fbApi.db || !state.fb.uid) return false;
+      const { deleteDoc, doc } = fbApi.fns;
+      fbApi.isPushing = true;
+      setFbStatus("sync", "Menghapus di cloud...");
+      try {
+        await deleteDoc(doc(fbApi.itemsCol, id));
+        state.fb.lastSync = new Date();
+        setFbStatus("ok", "Real-time aktif", "Transaksi dihapus dari cloud.");
+        return true;
+      } catch (err) {
+        console.error("Delete tx error:", err);
+        const msg = err?.code === "permission-denied" ? "Izin ditolak (Rules)" : "Gagal hapus di cloud";
+        setFbStatus("err", msg, err?.message || String(err), err?.code);
+        toast("Dihapus lokal, gagal hapus di cloud: " + msg, "err");
+        return false;
+      } finally {
+        fbApi.isPushing = false;
+      }
+    }
+
+    async function replaceAllInCloud(data) {
+      if (!state.fb.ready || !fbApi.db || !state.fb.uid) {
+        toast("Firebase belum terhubung. Buka lewat HTTPS/localhost dan aktifkan Anonymous Auth.", "err");
+        return false;
+      }
+      const { doc, getDocs, serverTimestamp } = fbApi.fns;
+      fbApi.isPushing = true;
+      setFbStatus("sync", "Mengunggah semua data...");
+      try {
+        const snap = await getDocs(fbApi.itemsCol);
+        const nextIds = new Set(data.items.map(x => x.id));
+        const ops = [];
+        ops.push({
+          type: "set",
+          ref: fbApi.metaRef,
+          data: {
+            version: 1,
+            profile: cleanProfile(data.profile),
+            updatedAt: serverTimestamp(),
+            updatedBy: state.fb.uid
+          }
+        });
+        snap.forEach(d => {
+          if (!nextIds.has(d.id)) ops.push({ type: "delete", ref: doc(fbApi.itemsCol, d.id) });
+        });
+        data.items.forEach((it, idx) => {
+          ops.push({
+            type: "set",
+            ref: doc(fbApi.itemsCol, it.id),
+            data: {
+              ...cleanItem(it, it.seq || idx + 1),
+              updatedAt: serverTimestamp(),
+              updatedBy: state.fb.uid
+            }
+          });
+        });
+        await commitOpsInChunks(ops);
+        state.fb.cloudMetaExists = true;
+        state.fb.lastSync = new Date();
+        setFbStatus("ok", "Real-time aktif", `Berhasil menyinkronkan ${data.items.length} transaksi.`);
+        return true;
+      } catch (err) {
+        console.error("Replace cloud error:", err);
+        const msg = err?.code === "permission-denied" ? "Izin ditolak (Rules)" : "Gagal unggah ke cloud";
+        setFbStatus("err", msg, err?.message || String(err), err?.code);
+        toast("Gagal mengunggah ke Firebase: " + msg, "err");
+        return false;
+      } finally {
+        fbApi.isPushing = false;
+      }
+    }
+
+    // =========================================================
+    // NAVIGATION & CHROME
+    // =========================================================
+    const ROUTE_INFO = {
+      home: { title: "Dasbor Keuangan", sub: (p) => `Desa ${p.village}, Kec. ${p.district}, Kab. ${p.regency} · TA ${p.year}` },
+      cashbook: { title: "Buku Kas Umum (BKU)", sub: () => "Seluruh penerimaan, pengeluaran, dan posisi kas desa" },
+      bank: { title: "Buku Bank", sub: () => "Mutasi Rekening Kas Desa (masuk, keluar, dan pindah buku)" },
+      tax: { title: "Buku Pembantu Pajak", sub: () => "Pungutan, setoran, dan rekonsiliasi pajak belum disetor" },
+      reports: { title: "Laporan & Cetak", sub: () => "Format siap cetak A4 lanskap & ekspor CSV untuk pertanggungjawaban" },
+      settings: { title: "Pengaturan & Cloud", sub: () => "Profil desa, saldo awal, cadangan JSON, dan sinkronisasi Firebase SaungDIGI" },
+      help: { title: "Panduan Kaur Keuangan", sub: () => "Tata cara pembukuan BKU, Bank, Pajak, dan sinkronisasi real-time" }
+    };
+
+    function navigate(route) {
+      if (!ROUTE_INFO[route]) route = "home";
+      state.route = route;
+      closeSidebar();
+      renderChrome();
+      renderView();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openSidebar() {
+      $("#sidebar").classList.add("open");
+      $("#sidebarBackdrop").classList.add("open");
+    }
+    function closeSidebar() {
+      $("#sidebar").classList.remove("open");
+      $("#sidebarBackdrop").classList.remove("open");
+    }
+
+    function renderChrome() {
+      const data = getActiveData();
+      const ledger = computeLedger(data.profile, data.items);
+      const info = ROUTE_INFO[state.route];
+
+      $("#topbarTitle").textContent = info.title;
+      $("#topbarSub").textContent = info.sub(data.profile);
+      $("#sidebarVillage").textContent = `Desa ${data.profile.village} · ${data.profile.year}`;
+      $("#sidebarClerk").textContent = `Kaur Keuangan: ${data.profile.clerk}`;
+
+      $$(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === state.route);
+      });
+
+      const taxBadge = $("#navTaxBadge");
+      if (ledger.closing.tax > 0) {
+        taxBadge.textContent = fmtShortRp(ledger.closing.tax);
+        taxBadge.classList.remove("hidden");
+      } else {
+        taxBadge.classList.add("hidden");
+      }
+
+      updateSyncPill();
+
+      const banner = $("#modeBannerWrap");
+      if (state.mode === "demo") {
+        banner.innerHTML = `<div class="mode-banner demo">
+          <span><strong>Mode Data Contoh (Latihan Lokal)</strong> — Perubahan di sini tidak memengaruhi pembukuan Desa ${esc(state.real.profile.village)} di Firebase.</span>
+          <button type="button" class="btn btn-sm btn-secondary" id="bannerSwitchReal">Kembali ke Pembukuan Desa</button>
+        </div>`;
+        $("#bannerSwitchReal").addEventListener("click", () => switchMode("real"));
+      } else if (ledger.error) {
+        banner.innerHTML = `<div class="mode-banner err">
+          <span><strong>Perlu Pemeriksaan:</strong> ${esc(ledger.error)}</span>
+          <button type="button" class="btn btn-sm btn-secondary" id="bannerGoBku">Buka BKU</button>
+        </div>`;
+        $("#bannerGoBku").addEventListener("click", () => navigate("cashbook"));
+      } else if (state.fb.ready && !state.fb.cloudMetaExists && data.items.length === 0 && data.profile.cash === 0 && data.profile.bank === 0) {
+        banner.innerHTML = `<div class="mode-banner info">
+          <span>Pembukuan <strong>Desa ${esc(data.profile.village)} TA ${data.profile.year}</strong> siap dimulai. Atur Saldo Awal Kas Tunai/Bank per 1 Jan ${data.profile.year} di Pengaturan, atau langsung catat transaksi pertama.</span>
+          <div style="display:flex;gap:7px;">
+            <button type="button" class="btn btn-sm btn-secondary" id="bannerDemo">Lihat Data Contoh</button>
+            <button type="button" class="btn btn-sm btn-primary" id="bannerSetup">Atur Saldo Awal</button>
+          </div>
+        </div>`;
+        $("#bannerDemo").addEventListener("click", () => switchMode("demo"));
+        $("#bannerSetup").addEventListener("click", () => navigate("settings"));
+      } else {
+        banner.innerHTML = "";
+      }
+    }
+
+    function switchMode(mode) {
+      state.mode = mode === "demo" ? "demo" : "real";
+      localStorage.setItem(STORAGE_MODE, state.mode);
+      state.filters.cashbook.page = 1;
+      state.filters.bank.page = 1;
+      state.filters.tax.page = 1;
+      renderChrome();
+      renderView();
+      toast(state.mode === "demo" ? "Berpindah ke Mode Data Contoh (Lokal)." : "Kembali ke Pembukuan Desa (Real-Time).", "info");
+    }
+
+    // =========================================================
+    // RENDER VIEWS
+    // =========================================================
+    function renderView() {
+      const root = $("#viewRoot");
+      if (state.route === "home") renderDashboard(root);
+      else if (state.route === "cashbook") renderCashbook(root);
+      else if (state.route === "bank") renderBank(root);
+      else if (state.route === "tax") renderTax(root);
+      else if (state.route === "reports") renderReports(root);
+      else if (state.route === "settings") renderSettings(root);
+      else if (state.route === "help") renderHelp(root);
+    }
+
+    function buildSparkline(values, color) {
+      const max = Math.max(...values, 1);
+      const w = 180, h = 40, pad = 4;
+      const step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
+      const pts = values.map((v, i) => [pad + i * step, h - pad - (v / max) * (h - pad * 2)]);
+      const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${h} L${pts[0][0].toFixed(1)},${h} Z`;
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${area}" fill="${color}" opacity=".13"/>
+        <path d="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function renderDashboard(root) {
+      const data = getActiveData();
+      const ledger = computeLedger(data.profile, data.items);
+      const mask = state.hideBalance;
+
+      // Aggregate monthly totals for active year
+      const latestYear = data.items.length
+        ? Math.max(data.profile.year, ...data.items.map(x => Number(String(x.date).slice(0, 4)) || data.profile.year))
+        : data.profile.year;
+
+      const monthly = [];
+      for (let m = 0; m < 12; m++) monthly.push({ label: MONTHS[m], key: `${latestYear}-${String(m + 1).padStart(2, "0")}`, inAmt: 0, outAmt: 0 });
+      for (const r of ledger.rows) {
+        const idx = monthly.findIndex(x => x.key === String(r.date).slice(0, 7));
+        if (idx >= 0) {
+          monthly[idx].inAmt += r.bkuIn;
+          monthly[idx].outAmt += r.bkuOut;
+        }
+      }
+
+      const curMonthIdx = latestYear === new Date().getFullYear() ? new Date().getMonth() : 11;
+      const windowCount = state.chartMonths;
+      const startIdx = Math.max(0, Math.min(12 - windowCount, curMonthIdx - windowCount + 1));
+      const chartData = monthly.slice(startIdx, startIdx + windowCount);
+
+      const curIn = monthly[curMonthIdx]?.inAmt || 0;
+      const prevIn = curMonthIdx > 0 ? monthly[curMonthIdx - 1].inAmt : 0;
+      const curOut = monthly[curMonthIdx]?.outAmt || 0;
+      const prevOut = curMonthIdx > 0 ? monthly[curMonthIdx - 1].outAmt : 0;
+
+      function deltaHtml(cur, prev) {
+        if (prev === 0 && cur === 0) return `<span class="stat-delta flat">Belum ada mutasi bulan ini</span>`;
+        if (prev === 0) return `<span class="stat-delta up">Aktif bulan ini</span>`;
+        const pct = Math.round(((cur - prev) / prev) * 100);
+        const cls = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+        return `<span class="stat-delta ${cls}">${pct > 0 ? "+" : ""}${pct}% vs bulan lalu</span>`;
+      }
+
+      const bankPct = ledger.closing.total > 0 ? Math.round((ledger.closing.bank / ledger.closing.total) * 100) : 0;
+      const cashPct = ledger.closing.total > 0 ? 100 - bankPct : 0;
+      const rDonut = 62, cDonut = 2 * Math.PI * rDonut;
+      const bankLen = (bankPct / 100) * cDonut;
+      const cashLen = cDonut - bankLen;
+
+      const recent = [...ledger.rows].reverse().slice(0, 5);
+      const pendingTaxes = Object.entries(ledger.taxByType).filter(([, v]) => v.remain > 0);
+
+      root.innerHTML = `
+        <div class="dash-top">
+          <section class="card hero-card">
+            <div>
+              <div class="hero-eyebrow">
+                <span>Saldo Kas Desa Saat Ini</span>
+                <button type="button" class="hero-eye" id="toggleMaskBtn" title="${mask ? "Tampilkan nominal" : "Sembunyikan nominal"}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    ${mask
+                      ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/>`
+                      : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`}
+                  </svg>
+                </button>
+              </div>
+              <div class="hero-value num">${fmtRp(ledger.closing.total, mask)}</div>
+              <div class="hero-meta">Saldo awal 1 Jan ${data.profile.year}: ${fmtRp(ledger.opening.total, mask)}</div>
+            </div>
+            <div class="hero-splits">
+              <div>
+                <div class="hero-split-lbl">Kas Bank</div>
+                <div class="hero-split-val num">${fmtRp(ledger.closing.bank, mask)}</div>
+              </div>
+              <div>
+                <div class="hero-split-lbl">Kas Tunai</div>
+                <div class="hero-split-val num">${fmtRp(ledger.closing.cash, mask)}</div>
+              </div>
+              <div>
+                <div class="hero-split-lbl">Pajak Titipan</div>
+                <div class="hero-split-val num">${fmtRp(ledger.closing.tax, mask)}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card stat-card">
+            <div>
+              <div class="stat-top">
+                <div>
+                  <div class="stat-lbl">Total Penerimaan</div>
+                  <div class="stat-val num" style="color:var(--green-deep);">${fmtRp(ledger.totals.totalIn, mask)}</div>
+                </div>
+                <div class="stat-icon in" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7 7 7-7"/></svg>
+                </div>
+              </div>
+              ${deltaHtml(curIn, prevIn)}
+            </div>
+            ${buildSparkline(chartData.map(x => x.inAmt), "#07815e")}
+          </section>
+
+          <section class="card stat-card">
+            <div>
+              <div class="stat-top">
+                <div>
+                  <div class="stat-lbl">Total Pengeluaran</div>
+                  <div class="stat-val num" style="color:var(--orange);">${fmtRp(ledger.totals.totalOut, mask)}</div>
+                </div>
+                <div class="stat-icon out" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M19 12l-7-7-7 7"/></svg>
+                </div>
+              </div>
+              ${deltaHtml(curOut, prevOut)}
+            </div>
+            ${buildSparkline(chartData.map(x => x.outAmt), "#df5b2c")}
+          </section>
+        </div>
+
+        <div class="dash-mid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Arus Kas Bulanan (${latestYear})</h3>
+                <div class="card-sub">Perbandingan penerimaan dan pengeluaran (termasuk pungut &amp; setor pajak)</div>
+              </div>
+              <div class="seg" id="chartRangeSeg">
+                ${[3, 6, 12].map(n => `<button type="button" data-m="${n}" class="${state.chartMonths === n ? "active" : ""}">${n} Bln</button>`).join("")}
+              </div>
+            </div>
+            <div class="chart-wrap" id="flowChartWrap">
+              <div class="chart-tip" id="flowChartTip"></div>
+            </div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#07815e;"></span>Penerimaan</span>
+              <span><span class="legend-dot" style="background:#df5b2c;"></span>Pengeluaran</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Komposisi Saldo</h3>
+                <div class="card-sub">Sebaran Kas Bank vs Kas Tunai</div>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 164 164" aria-label="Komposisi saldo kas">
+                <circle cx="82" cy="82" r="${rDonut}" fill="none" stroke="#e9eff3" stroke-width="18"/>
+                ${ledger.closing.total > 0 ? `
+                  <circle cx="82" cy="82" r="${rDonut}" fill="none" stroke="#07815e" stroke-width="18"
+                    stroke-dasharray="${bankLen.toFixed(1)} ${cDonut.toFixed(1)}" transform="rotate(-90 82 82)"/>
+                  <circle cx="82" cy="82" r="${rDonut}" fill="none" stroke="#3aa7c9" stroke-width="18"
+                    stroke-dasharray="${cashLen.toFixed(1)} ${cDonut.toFixed(1)}" stroke-dashoffset="${(-bankLen).toFixed(1)}" transform="rotate(-90 82 82)"/>
+                ` : ""}
+                <text x="82" y="77" text-anchor="middle" font-size="11" fill="#657688" font-weight="600">Kas Bersih</text>
+                <text x="82" y="96" text-anchor="middle" font-size="14" fill="#152230" font-weight="800">${mask ? "••••" : esc(fmtShortRp(ledger.closing.net))}</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="donut-row">
+                  <span class="donut-row-l"><span class="legend-dot" style="background:#07815e;margin:0;border-radius:50%;"></span>Kas Bank (${bankPct}%)</span>
+                  <strong class="num">${fmtRp(ledger.closing.bank, mask)}</strong>
+                </div>
+                <div class="donut-row">
+                  <span class="donut-row-l"><span class="legend-dot" style="background:#3aa7c9;margin:0;border-radius:50%;"></span>Kas Tunai (${cashPct}%)</span>
+                  <strong class="num">${fmtRp(ledger.closing.cash, mask)}</strong>
+                </div>
+                <div class="donut-row">
+                  <span class="donut-row-l"><span class="legend-dot" style="background:#d97706;margin:0;border-radius:50%;"></span>Pajak Belum Disetor</span>
+                  <strong class="num" style="color:${ledger.closing.tax > 0 ? "var(--amber)" : "var(--green-deep)"};">${fmtRp(ledger.closing.tax, mask)}</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-bottom">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Transaksi Terbaru</h3>
+                <div class="card-sub">${data.items.length} total transaksi tercatat</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="dashSeeAllBtn">Lihat Semua BKU</button>
+            </div>
+            ${recent.length ? `<div class="recent-list">
+              ${recent.map(r => {
+                const km = KIND_META[r.kind];
+                const isIn = r.kind === "in" || r.kind === "collect";
+                const isOut = r.kind === "out" || r.kind === "remit";
+                const amtColor = isIn ? "var(--green-deep)" : isOut ? "var(--orange)" : "var(--blue)";
+                const icoBg = isIn ? "var(--green-soft)" : isOut ? "var(--orange-soft)" : "var(--blue-soft)";
+                const sign = isIn ? "+" : isOut ? "-" : "";
+                return `<div class="recent-item" data-edit-id="${esc(r.id)}">
+                  <div class="recent-ico" style="background:${icoBg};color:${amtColor};">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      ${isIn ? `<path d="M12 19V5M5 12l7 7 7-7"/>` : isOut ? `<path d="M12 5v14M19 12l-7-7-7 7"/>` : `<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>`}
+                    </svg>
+                  </div>
+                  <div class="recent-body">
+                    <div class="recent-title truncate">${esc(r.desc)}</div>
+                    <div class="recent-sub">${fmtDate(r.date)} · <span class="mono">${esc(r.ref)}</span> · ${esc(km.label)}</div>
+                  </div>
+                  <div class="recent-amt num" style="color:${amtColor};">${mask ? "••••" : sign + fmtRp(r.amount)}</div>
+                </div>`;
+              }).join("")}
+            </div>` : `<div class="empty-state">
+              <div class="empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+              <div class="empty-title">Belum ada transaksi tercatat</div>
+              <div class="empty-sub">Klik tombol Catat Transaksi untuk mulai mengisi Buku Kas Umum Desa ${esc(data.profile.village)}.</div>
+            </div>`}
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Status Kewajiban Pajak &amp; Pintasan</h3>
+                <div class="card-sub">Pantau pajak dipungut yang belum disetor</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-soft" id="dashTaxBtn">Buku Pajak</button>
+            </div>
+            ${pendingTaxes.length ? `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+              ${pendingTaxes.map(([name, v]) => `<div class="donut-row" style="background:var(--amber-soft);border:1px solid #f2d59c;">
+                <span class="donut-row-l" style="color:var(--amber);">${esc(name)}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong class="num" style="color:var(--amber);">${fmtRp(v.remain, mask)}</strong>
+                  <button type="button" class="btn btn-sm btn-secondary" data-quick-remit="${esc(name)}" data-quick-amt="${v.remain}">Setor</button>
+                </div>
+              </div>`).join("")}
+            </div>` : `<div style="padding:14px;border-radius:11px;background:var(--green-soft);border:1px solid var(--green-border);color:var(--green-deep);font-size:13px;font-weight:600;margin-bottom:16px;">
+              Seluruh kewajiban pajak sudah disetor (saldo pajak Rp 0).
+            </div>`}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn btn-primary" data-quick-kind="in">+ Penerimaan</button>
+              <button type="button" class="btn btn-secondary" data-quick-kind="out">+ Pengeluaran</button>
+              <button type="button" class="btn btn-secondary" data-quick-kind="transfer">Pindah Buku</button>
+              <button type="button" class="btn btn-secondary" id="dashReportBtn">Cetak Laporan</button>
+            </div>
+          </section>
+        </div>
+      `;
+
+      $("#toggleMaskBtn").addEventListener("click", () => {
+        state.hideBalance = !state.hideBalance;
+        localStorage.setItem(STORAGE_HIDE, state.hideBalance ? "1" : "0");
+        renderDashboard(root);
+      });
+      $("#dashSeeAllBtn").addEventListener("click", () => navigate("cashbook"));
+      $("#dashTaxBtn").addEventListener("click", () => navigate("tax"));
+      $("#dashReportBtn").addEventListener("click", () => navigate("reports"));
+      $$("[data-m]", $("#chartRangeSeg")).forEach(b => b.addEventListener("click", () => {
+        state.chartMonths = Number(b.dataset.m);
+        renderDashboard(root);
+      }));
+      $$("[data-edit-id]", root).forEach(el => el.addEventListener("click", () => openTxModal(el.dataset.editId)));
+      $$("[data-quick-kind]", root).forEach(el => el.addEventListener("click", () => openTxModal(null, el.dataset.quickKind)));
+      $$("[data-quick-remit]", root).forEach(el => el.addEventListener("click", () => {
+        openTxModal(null, "remit", { taxType: el.dataset.quickRemit, amount: Number(el.dataset.quickAmt) });
+      }));
+
+      renderBarChart($("#flowChartWrap"), $("#flowChartTip"), chartData, mask);
+    }
+
+    function renderBarChart(wrap, tip, chartData, mask) {
+      const w = 680, h = 225, pl = 52, pr = 14, pt = 14, pb = 28;
+      const maxVal = Math.max(...chartData.flatMap(d => [d.inAmt, d.outAmt]), 1000000);
+      const niceMax = Math.ceil(maxVal / Math.pow(10, Math.floor(Math.log10(maxVal)))) * Math.pow(10, Math.floor(Math.log10(maxVal)));
+      const plotW = w - pl - pr;
+      const plotH = h - pt - pb;
+      const groupW = plotW / chartData.length;
+      const barW = Math.min(24, Math.max(8, groupW * 0.28));
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = pt + (plotH / 4) * i;
+        const val = niceMax * (1 - i / 4);
+        grid += `<line x1="${pl}" y1="${y}" x2="${w - pr}" y2="${y}" stroke="#edf1f4" stroke-width="1"/>`;
+        grid += `<text x="${pl - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#657688">${mask ? "" : esc(fmtShortRp(val))}</text>`;
+      }
+
+      let bars = "";
+      chartData.forEach((d, i) => {
+        const cx = pl + groupW * i + groupW / 2;
+        const hIn = (d.inAmt / niceMax) * plotH;
+        const hOut = (d.outAmt / niceMax) * plotH;
+        bars += `<g class="chart-group" data-idx="${i}" style="cursor:pointer;">
+          <rect x="${pl + groupW * i}" y="${pt}" width="${groupW}" height="${plotH}" fill="transparent"/>
+          <rect x="${cx - barW - 2}" y="${pt + plotH - hIn}" width="${barW}" height="${Math.max(hIn, 1)}" rx="4" fill="#07815e"/>
+          <rect x="${cx + 2}" y="${pt + plotH - hOut}" width="${barW}" height="${Math.max(hOut, 1)}" rx="4" fill="#df5b2c"/>
+          <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#435364" font-weight="600">${esc(d.label)}</text>
+        </g>`;
+      });
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("class", "chart-svg");
+      svg.innerHTML = grid + bars;
+      wrap.appendChild(svg);
+
+      $$(".chart-group", svg).forEach(g => {
+        g.addEventListener("mouseenter", () => {
+          const d = chartData[Number(g.dataset.idx)];
+          const rect = g.getBoundingClientRect();
+          const wrapRect = wrap.getBoundingClientRect();
+          tip.innerHTML = `<strong>${esc(d.label)} ${esc(d.key.slice(0, 4))}</strong><br>Masuk: ${fmtRp(d.inAmt, mask)}<br>Keluar: ${fmtRp(d.outAmt, mask)}`;
+          tip.style.left = (rect.left - wrapRect.left + rect.width / 2) + "px";
+          tip.style.top = (Math.max(8, rect.top - wrapRect.top + 18)) + "px";
+          tip.classList.add("show");
+        });
+        g.addEventListener("mouseleave", () => tip.classList.remove("show"));
+      });
+    }
+
+    function filterMonthOptions(rows, selected) {
+      const set = new Set(rows.map(r => String(r.date).slice(0, 7)).filter(Boolean));
+      const arr = [...set].sort();
+      return `<option value="">Semua Bulan</option>` + arr.map(ym => {
+        const [y, m] = ym.split("-").map(Number);
+        return `<option value="${ym}" ${selected === ym ? "selected" : ""}>${MONTHS_FULL[m - 1]} ${y}</option>`;
+      }).join("");
+    }
+
+    function matchesSearch(r, q) {
+      if (!q) return true;
+      const needle = q.toLowerCase();
+      return [r.ref, r.desc, r.party, r.code, r.source, r.taxType, r.date].some(v => String(v || "").toLowerCase().includes(needle));
+    }
+
+    function renderCashbook(root) {
+      const data = getActiveData();
+      const ledger = computeLedger(data.profile, data.items);
+      const f = state.filters.cashbook;
+
+      const filtered = ledger.rows.filter(r => {
+        if (f.kind && r.kind !== f.kind) return false;
+        if (f.account && r.account !== f.account) return false;
+        if (f.month && !r.date.startsWith(f.month)) return false;
+        return matchesSearch(r, f.q);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (f.page > totalPages) f.page = totalPages;
+      const slice = filtered.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE);
+
+      root.innerHTML = `
+        <div class="summary-strip">
+          <div class="sum-box"><div class="sum-lbl">Saldo Awal (Kas + Bank)</div><div class="sum-val num">${fmtRp(ledger.opening.total)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Total Penerimaan</div><div class="sum-val green num">${fmtRp(ledger.totals.totalIn)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Total Pengeluaran</div><div class="sum-val orange num">${fmtRp(ledger.totals.totalOut)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Saldo Akhir Kas Desa</div><div class="sum-val green num">${fmtRp(ledger.closing.total)}</div></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input class="input" id="bkuQ" placeholder="Cari uraian, bukti, penerima, kode..." value="${esc(f.q)}">
+            </div>
+            <select class="select filter-select" id="bkuKind">
+              <option value="">Semua Jenis</option>
+              ${Object.entries(KIND_META).map(([k, v]) => `<option value="${k}" ${f.kind === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+            </select>
+            <select class="select filter-select" id="bkuAcc">
+              <option value="">Semua Rekening</option>
+              <option value="bank" ${f.account === "bank" ? "selected" : ""}>Kas Bank</option>
+              <option value="cash" ${f.account === "cash" ? "selected" : ""}>Kas Tunai</option>
+            </select>
+            <select class="select filter-select" id="bkuMonth">${filterMonthOptions(ledger.rows, f.month)}</select>
+            <button type="button" class="btn btn-secondary" id="bkuExportBtn">Ekspor CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>No. Bukti</th>
+                  <th>Uraian</th>
+                  <th>Jenis</th>
+                  <th>Rekening</th>
+                  <th class="r">Penerimaan</th>
+                  <th class="r">Pengeluaran</th>
+                  <th class="r">Saldo Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.length ? slice.map(r => {
+                  const km = KIND_META[r.kind];
+                  const accText = r.kind === "transfer" ? (r.account === "cash" ? "Bank → Tunai" : "Tunai → Bank") : (r.account === "cash" ? "Kas Tunai" : "Kas Bank");
+                  return `<tr class="clickable" data-edit-id="${esc(r.id)}">
+                    <td style="white-space:nowrap;">${fmtDate(r.date)}</td>
+                    <td class="mono" style="white-space:nowrap;">${esc(r.ref)}</td>
+                    <td>
+                      <div class="tx-desc">${esc(r.desc)}</div>
+                      <div class="tx-meta">
+                        ${r.code ? `<span class="mono">${esc(r.code)}</span>` : ""}
+                        ${r.source ? `<span>${esc(r.source)}</span>` : ""}
+                        ${r.party ? `<span>· ${esc(r.party)}</span>` : ""}
+                        ${r.taxType ? `<span class="badge b-collect">${esc(r.taxType)}</span>` : ""}
+                      </div>
+                    </td>
+                    <td><span class="badge ${km.badge}">${esc(km.label)}</span></td>
+                    <td style="white-space:nowrap;"><span class="badge b-acc">${esc(accText)}</span></td>
+                    <td class="r num" style="color:var(--green-deep);font-weight:600;white-space:nowrap;">${r.bkuIn ? fmtNum(r.bkuIn) : "—"}</td>
+                    <td class="r num" style="color:var(--orange);font-weight:600;white-space:nowrap;">${r.bkuOut ? fmtNum(r.bkuOut) : "—"}</td>
+                    <td class="r num" style="font-weight:700;white-space:nowrap;">${fmtNum(r.totalAfter)}</td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="8"><div class="empty-state"><div class="empty-title">Tidak ada transaksi yang cocok</div><div class="empty-sub">Ubah filter pencarian atau catat transaksi baru.</div></div></td></tr>`}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span>Menampilkan ${slice.length} dari ${filtered.length} transaksi (klik baris untuk edit / cetak bukti / hapus)</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn btn-sm btn-secondary" id="bkuPrev" ${f.page <= 1 ? "disabled" : ""}>‹ Sebelumnya</button>
+              <span>Hal ${f.page} / ${totalPages}</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="bkuNext" ${f.page >= totalPages ? "disabled" : ""}>Berikutnya ›</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("#bkuQ").addEventListener("input", e => { f.q = e.target.value; f.page = 1; renderCashbook(root); });
+      const keepFocus = $("#bkuQ"); if (f.q) { keepFocus.focus(); keepFocus.setSelectionRange(f.q.length, f.q.length); }
+      $("#bkuKind").addEventListener("change", e => { f.kind = e.target.value; f.page = 1; renderCashbook(root); });
+      $("#bkuAcc").addEventListener("change", e => { f.account = e.target.value; f.page = 1; renderCashbook(root); });
+      $("#bkuMonth").addEventListener("change", e => { f.month = e.target.value; f.page = 1; renderCashbook(root); });
+      $("#bkuPrev").addEventListener("click", () => { f.page--; renderCashbook(root); });
+      $("#bkuNext").addEventListener("click", () => { f.page++; renderCashbook(root); });
+      $("#bkuExportBtn").addEventListener("click", () => exportCSV("cashbook", filtered, data.profile));
+      $$("[data-edit-id]", root).forEach(el => el.addEventListener("click", () => openTxModal(el.dataset.editId)));
+    }
+
+    function renderBank(root) {
+      const data = getActiveData();
+      const ledger = computeLedger(data.profile, data.items);
+      const f = state.filters.bank;
+
+      const bankRows = ledger.rows.filter(r => r.bankDelta !== 0);
+      const filtered = bankRows.filter(r => {
+        if (f.month && !r.date.startsWith(f.month)) return false;
+        return matchesSearch(r, f.q);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (f.page > totalPages) f.page = totalPages;
+      const slice = filtered.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE);
+
+      root.innerHTML = `
+        <div class="summary-strip">
+          <div class="sum-box"><div class="sum-lbl">Saldo Awal Bank</div><div class="sum-val num">${fmtRp(ledger.opening.bank)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Total Masuk Bank</div><div class="sum-val green num">${fmtRp(ledger.totals.bankIn)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Total Keluar Bank</div><div class="sum-val orange num">${fmtRp(ledger.totals.bankOut)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Saldo Akhir Bank</div><div class="sum-val green num">${fmtRp(ledger.closing.bank)}</div></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input class="input" id="bnkQ" placeholder="Cari transaksi bank..." value="${esc(f.q)}">
+            </div>
+            <select class="select filter-select" id="bnkMonth">${filterMonthOptions(bankRows, f.month)}</select>
+            <button type="button" class="btn btn-secondary" id="bnkTransferBtn">+ Pindah Buku</button>
+            <button type="button" class="btn btn-secondary" id="bnkExportBtn">Ekspor CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>No. Bukti</th>
+                  <th>Uraian</th>
+                  <th>Jenis</th>
+                  <th class="r">Uang Masuk</th>
+                  <th class="r">Uang Keluar</th>
+                  <th class="r">Saldo Bank</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.length ? slice.map(r => {
+                  const km = KIND_META[r.kind];
+                  return `<tr class="clickable" data-edit-id="${esc(r.id)}">
+                    <td style="white-space:nowrap;">${fmtDate(r.date)}</td>
+                    <td class="mono" style="white-space:nowrap;">${esc(r.ref)}</td>
+                    <td>
+                      <div class="tx-desc">${esc(r.desc)}</div>
+                      <div class="tx-meta">${r.party ? `<span>${esc(r.party)}</span>` : ""} ${r.source ? `<span>· ${esc(r.source)}</span>` : ""}</div>
+                    </td>
+                    <td><span class="badge ${km.badge}">${esc(km.label)}</span></td>
+                    <td class="r num" style="color:var(--green-deep);font-weight:600;">${r.bankEntryIn ? fmtNum(r.bankEntryIn) : "—"}</td>
+                    <td class="r num" style="color:var(--orange);font-weight:600;">${r.bankEntryOut ? fmtNum(r.bankEntryOut) : "—"}</td>
+                    <td class="r num" style="font-weight:700;">${fmtNum(r.bankAfter)}</td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="7"><div class="empty-state"><div class="empty-title">Belum ada mutasi bank</div><div class="empty-sub">Transaksi melalui rekening Kas Bank dan pindah buku akan tampil di sini.</div></div></td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>Menampilkan ${slice.length} dari ${filtered.length} mutasi bank</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn btn-sm btn-secondary" id="bnkPrev" ${f.page <= 1 ? "disabled" : ""}>‹ Sebelumnya</button>
+              <span>Hal ${f.page} / ${totalPages}</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="bnkNext" ${f.page >= totalPages ? "disabled" : ""}>Berikutnya ›</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("#bnkQ").addEventListener("input", e => { f.q = e.target.value; f.page = 1; renderBank(root); });
+      if (f.q) { const inp = $("#bnkQ"); inp.focus(); inp.setSelectionRange(f.q.length, f.q.length); }
+      $("#bnkMonth").addEventListener("change", e => { f.month = e.target.value; f.page = 1; renderBank(root); });
+      $("#bnkPrev").addEventListener("click", () => { f.page--; renderBank(root); });
+      $("#bnkNext").addEventListener("click", () => { f.page++; renderBank(root); });
+      $("#bnkTransferBtn").addEventListener("click", () => openTxModal(null, "transfer"));
+      $("#bnkExportBtn").addEventListener("click", () => exportCSV("bank", filtered, data.profile));
+      $$("[data-edit-id]", root).forEach(el => el.addEventListener("click", () => openTxModal(el.dataset.editId)));
+    }
+
+    function renderTax(root) {
+      const data = getActiveData();
+      const ledger = computeLedger(data.profile, data.items);
+      const f = state.filters.tax;
+
+      const taxRows = ledger.rows.filter(r => r.kind === "collect" || r.kind === "remit");
+      const filtered = taxRows.filter(r => {
+        if (f.taxType && r.taxType !== f.taxType) return false;
+        if (f.kind && r.kind !== f.kind) return false;
+        return matchesSearch(r, f.q);
+      });
+
+      const activeRekap = Object.entries(ledger.taxByType).filter(([, v]) => v.collected > 0 || v.remitted > 0);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (f.page > totalPages) f.page = totalPages;
+      const slice = filtered.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE);
+
+      root.innerHTML = `
+        <div class="summary-strip cols-3">
+          <div class="sum-box"><div class="sum-lbl">Total Pungutan Pajak</div><div class="sum-val num">${fmtRp(ledger.totals.taxCollected)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Total Setoran Pajak</div><div class="sum-val green num">${fmtRp(ledger.totals.taxRemitted)}</div></div>
+          <div class="sum-box"><div class="sum-lbl">Pajak Belum Disetor${ledger.opening.tax > 0 ? " (incl. awal)" : ""}</div><div class="sum-val ${ledger.closing.tax > 0 ? "amber" : "green"} num">${fmtRp(ledger.closing.tax)}</div></div>
+        </div>
+
+        ${activeRekap.length ? `<div class="tax-rekap-grid">
+          ${activeRekap.map(([name, v]) => `<div class="tax-box">
+            <div class="tax-box-head">
+              <span class="tax-box-name">${esc(name)}</span>
+              ${v.remain > 0 ? `<button type="button" class="btn btn-sm btn-soft" data-remit-type="${esc(name)}" data-remit-amt="${v.remain}">Setor</button>` : `<span class="badge b-in">Lunas</span>`}
+            </div>
+            <div class="tax-box-sisa ${v.remain <= 0 ? "zero" : ""} num">${fmtRp(v.remain)}</div>
+            <div class="tax-box-nums"><span>Pungut: ${fmtShortRp(v.collected)}</span><span>Setor: ${fmtShortRp(v.remitted)}</span></div>
+          </div>`).join("")}
+        </div>` : ""}
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input class="input" id="taxQ" placeholder="Cari uraian, bukti, wajib pajak..." value="${esc(f.q)}">
+            </div>
+            <select class="select filter-select" id="taxTypeSel">
+              <option value="">Semua Jenis Pajak</option>
+              ${TAX_TYPES.map(t => `<option value="${esc(t)}" ${f.taxType === t ? "selected" : ""}>${esc(t)}</option>`).join("")}
+            </select>
+            <select class="select filter-select" id="taxKindSel">
+              <option value="">Pungut &amp; Setor</option>
+              <option value="collect" ${f.kind === "collect" ? "selected" : ""}>Pungutan</option>
+              <option value="remit" ${f.kind === "remit" ? "selected" : ""}>Setoran</option>
+            </select>
+            <button type="button" class="btn btn-soft" id="taxAddCollect">+ Pungut</button>
+            <button type="button" class="btn btn-secondary" id="taxExportBtn">Ekspor CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>No. Bukti</th>
+                  <th>Uraian</th>
+                  <th>Jenis Pajak</th>
+                  <th>Rekening</th>
+                  <th class="r">Pungutan</th>
+                  <th class="r">Setoran</th>
+                  <th class="r">Saldo Pajak</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.length ? slice.map(r => {
+                  const isCol = r.kind === "collect";
+                  return `<tr class="clickable" data-edit-id="${esc(r.id)}">
+                    <td style="white-space:nowrap;">${fmtDate(r.date)}</td>
+                    <td class="mono" style="white-space:nowrap;">${esc(r.ref)}</td>
+                    <td>
+                      <div class="tx-desc">${esc(r.desc)}</div>
+                      <div class="tx-meta">${r.party ? `<span>${esc(r.party)}</span>` : ""}</div>
+                    </td>
+                    <td><span class="badge ${isCol ? "b-collect" : "b-remit"}">${esc(r.taxType)}</span></td>
+                    <td><span class="badge b-acc">${r.account === "cash" ? "Kas Tunai" : "Kas Bank"}</span></td>
+                    <td class="r num" style="color:var(--amber);font-weight:600;">${isCol ? fmtNum(r.amount) : "—"}</td>
+                    <td class="r num" style="color:var(--green-deep);font-weight:600;">${!isCol ? fmtNum(r.amount) : "—"}</td>
+                    <td class="r num" style="font-weight:700;">${fmtNum(r.taxAfter)}</td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="8"><div class="empty-state"><div class="empty-title">Belum ada catatan pajak</div><div class="empty-sub">Catat pungutan dan penyetoran PPN/PPh melalui tombol Pungut Pajak / Setor Pajak.</div></div></td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>Menampilkan ${slice.length} dari ${filtered.length} transaksi pajak</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn btn-sm btn-secondary" id="taxPrev" ${f.page <= 1 ? "disabled" : ""}>‹ Sebelumnya</button>
+              <span>Hal ${f.page} / ${totalPages}</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="taxNext" ${f.page >= totalPages ? "disabled" : ""}>Berikutnya ›</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("#taxQ").addEventListener("input", e => { f.q = e.target.value; f.page = 1; renderTax(root); });
+      if (f.q) { const inp = $("#taxQ"); inp.focus(); inp.setSelectionRange(f.q.length, f.q.length); }
+      $("#taxTypeSel").addEventListener("change", e => { f.taxType = e.target.value; f.page = 1; renderTax(root); });
+      $("#taxKindSel").addEventListener("change", e => { f.kind = e.target.value; f.page = 1; renderTax(root); });
+      $("#taxPrev").addEventListener("click", () => { f.page--; renderTax(root); });
+      $("#taxNext").addEventListener("click", () => { f.page++; renderTax(root); });
+      $("#taxAddCollect").addEventListener("click", () => openTxModal(null, "collect"));
+      $("#taxExportBtn").addEventListener("click", () => exportCSV("tax", filtered, data.profile));
+      $$("[data-remit-type]", root).forEach(el => el.addEventListener("click", () => {
+        openTxModal(null, "remit", { taxType: el.dataset.remitType, amount: Number(el.dataset.remitAmt) });
+      }));
+      $$("[data-edit-id]", root).forEach(el => el.addEventListener("click", () => openTxModal(el.dataset.editId)));
+    }
+
+    function renderReports(root) {
+      const data = getActiveData();
+      const p = data.profile;
+      const ledger = computeLedger(p, data.items);
+      const rf = state.filters.reports;
+
+      let startDate = `${p.year}-01-01`;
+      let endDate = `${p.year}-12-31`;
+      let periodLabel = `Tahun Anggaran ${p.year}`;
+      if (rf.scope === "month") {
+        const m = parseInt(rf.month, 10) || 1;
+        const lastDay = new Date(p.year, m, 0).getDate();
+        startDate = `${p.year}-${String(m).padStart(2, "0")}-01`;
+        endDate = `${p.year}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+        periodLabel = `Bulan ${MONTHS_FULL[m - 1]} ${p.year}`;
+      } else if (rf.scope === "range" && isValidDateStr(rf.from) && isValidDateStr(rf.to)) {
+        startDate = rf.from <= rf.to ? rf.from : rf.to;
+        endDate = rf.from <= rf.to ? rf.to : rf.from;
+        periodLabel = `${fmtDateFull(startDate)} s.d. ${fmtDateFull(endDate)}`;
+      }
+
+      // Compute opening before startDate
+      let openCash = ledger.opening.cash, openBank = ledger.opening.bank, openTax = ledger.opening.tax;
+      const periodRows = [];
+      for (const r of ledger.rows) {
+        if (r.date < startDate) {
+          openCash = r.cashAfter; openBank = r.bankAfter; openTax = r.taxAfter;
+        } else if (r.date <= endDate) {
+          periodRows.push(r);
+        }
+      }
+
+      const tabRows = rf.tab === "bank"
+        ? periodRows.filter(r => r.bankDelta !== 0)
+        : rf.tab === "tax"
+          ? periodRows.filter(r => r.kind === "collect" || r.kind === "remit")
+          : periodRows;
+
+      const sumIn = tabRows.reduce((s, r) => s + (rf.tab === "bank" ? r.bankEntryIn : rf.tab === "tax" ? (r.kind === "collect" ? r.amount : 0) : r.bkuIn), 0);
+      const sumOut = tabRows.reduce((s, r) => s + (rf.tab === "bank" ? r.bankEntryOut : rf.tab === "tax" ? (r.kind === "remit" ? r.amount : 0) : r.bkuOut), 0);
+      const endCash = periodRows.length ? periodRows[periodRows.length - 1].cashAfter : openCash;
+      const endBank = periodRows.length ? periodRows[periodRows.length - 1].bankAfter : openBank;
+      const endTax = periodRows.length ? periodRows[periodRows.length - 1].taxAfter : openTax;
+      const openVal = rf.tab === "bank" ? openBank : rf.tab === "tax" ? openTax : openCash + openBank;
+      const endVal = rf.tab === "bank" ? endBank : rf.tab === "tax" ? endTax : endCash + endBank;
+
+      const reportTitle = rf.tab === "bank" ? "Buku Bank Desa" : rf.tab === "tax" ? "Buku Kas Pembantu Pajak" : "Buku Kas Umum (BKU)";
+
+      root.innerHTML = `
+        <div class="card no-print" style="margin-bottom:16px;">
+          <div class="toolbar" style="margin-bottom:0;">
+            <div class="seg" id="repTabSeg">
+              <button type="button" data-t="cashbook" class="${rf.tab === "cashbook" ? "active" : ""}">BKU</button>
+              <button type="button" data-t="bank" class="${rf.tab === "bank" ? "active" : ""}">Buku Bank</button>
+              <button type="button" data-t="tax" class="${rf.tab === "tax" ? "active" : ""}">Buku Pajak</button>
+            </div>
+            <select class="select filter-select" id="repScope">
+              <option value="year" ${rf.scope === "year" ? "selected" : ""}>Tahun Penuh (${p.year})</option>
+              <option value="month" ${rf.scope === "month" ? "selected" : ""}>Per Bulan</option>
+              <option value="range" ${rf.scope === "range" ? "selected" : ""}>Rentang Tanggal</option>
+            </select>
+            ${rf.scope === "month" ? `<select class="select filter-select" id="repMonth">
+              ${MONTHS_FULL.map((nm, idx) => `<option value="${String(idx + 1).padStart(2, "0")}" ${rf.month === String(idx + 1).padStart(2, "0") ? "selected" : ""}>${nm}</option>`).join("")}
+            </select>` : ""}
+            ${rf.scope === "range" ? `
+              <input class="input" type="date" id="repFrom" value="${esc(rf.from || startDate)}" style="width:auto;">
+              <span style="color:var(--muted);">s.d.</span>
+              <input class="input" type="date" id="repTo" value="${esc(rf.to || endDate)}" style="width:auto;">
+            ` : ""}
+            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" id="repCsvBtn">Unduh CSV</button>
+              <button type="button" class="btn btn-primary" id="repPrintBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <article class="report-paper">
+          <div class="kop">
+            <div class="kop-l1">Pemerintah Kabupaten ${esc(p.regency)}</div>
+            <div class="kop-l2">Kecamatan ${esc(p.district)}</div>
+            <div class="kop-l3">Pemerintah Desa ${esc(p.village)}</div>
+            <div class="kop-sub">Penatausahaan Keuangan Desa · Referensi Permendagri Nomor 20 Tahun 2018</div>
+          </div>
+
+          <div class="report-title-block">
+            <h2 class="report-title">${reportTitle}</h2>
+            <div class="report-period">Periode: ${esc(periodLabel)}</div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;">No</th>
+                  <th>Tanggal</th>
+                  <th>No. Bukti</th>
+                  <th>Kode / Sumber</th>
+                  <th>Uraian Transaksi</th>
+                  <th class="r">${rf.tab === "tax" ? "Pemotongan (Rp)" : "Penerimaan (Rp)"}</th>
+                  <th class="r">${rf.tab === "tax" ? "Penyetoran (Rp)" : "Pengeluaran (Rp)"}</th>
+                  <th class="r">Saldo (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background:#f8fafb;font-weight:600;">
+                  <td colspan="5">Saldo Awal Periode (${fmtDate(startDate)})</td>
+                  <td class="r">—</td>
+                  <td class="r">—</td>
+                  <td class="r num">${fmtNum(openVal)}</td>
+                </tr>
+                ${tabRows.map((r, i) => {
+                  const inV = rf.tab === "bank" ? r.bankEntryIn : rf.tab === "tax" ? (r.kind === "collect" ? r.amount : 0) : r.bkuIn;
+                  const outV = rf.tab === "bank" ? r.bankEntryOut : rf.tab === "tax" ? (r.kind === "remit" ? r.amount : 0) : r.bkuOut;
+                  const balV = rf.tab === "bank" ? r.bankAfter : rf.tab === "tax" ? r.taxAfter : r.totalAfter;
+                  return `<tr>
+                    <td class="c">${i + 1}</td>
+                    <td style="white-space:nowrap;">${fmtDate(r.date)}</td>
+                    <td class="mono" style="white-space:nowrap;">${esc(r.ref)}</td>
+                    <td>${esc(r.code || r.taxType || "—")}${r.source ? `<br><small style="color:var(--muted);">${esc(r.source)}</small>` : ""}</td>
+                    <td>${esc(r.desc)}${r.party ? `<br><small style="color:var(--muted);">${esc(r.party)}</small>` : ""}</td>
+                    <td class="r num">${inV ? fmtNum(inV) : "—"}</td>
+                    <td class="r num">${outV ? fmtNum(outV) : "—"}</td>
+                    <td class="r num" style="font-weight:650;">${fmtNum(balV)}</td>
+                  </tr>`;
+                }).join("")}
+                ${tabRows.length === 0 ? `<tr><td colspan="8" class="c" style="padding:20px;color:var(--muted);">Tidak ada transaksi pada periode ini.</td></tr>` : ""}
+                <tr style="background:#eef5f2;font-weight:800;">
+                  <td colspan="5">Jumlah Periode Ini &amp; Saldo Akhir</td>
+                  <td class="r num">${fmtNum(sumIn)}</td>
+                  <td class="r num">${fmtNum(sumOut)}</td>
+                  <td class="r num">${fmtNum(endVal)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="report-summary-grid">
+            <div><div class="sum-lbl">Saldo Kas Tunai</div><div class="num" style="font-weight:800;font-size:15px;">${fmtRp(endCash)}</div></div>
+            <div><div class="sum-lbl">Saldo Kas Bank</div><div class="num" style="font-weight:800;font-size:15px;">${fmtRp(endBank)}</div></div>
+            <div><div class="sum-lbl">Total Kas Desa</div><div class="num" style="font-weight:800;font-size:15px;color:var(--green-deep);">${fmtRp(endCash + endBank)}</div></div>
+            <div><div class="sum-lbl">Pajak Belum Disetor</div><div class="num" style="font-weight:800;font-size:15px;color:${endTax > 0 ? "var(--amber)" : "var(--green-deep)"};">${fmtRp(endTax)}</div></div>
+            <div><div class="sum-lbl">Kas Bersih (di luar pajak)</div><div class="num" style="font-weight:800;font-size:15px;">${fmtRp(endCash + endBank - endTax)}</div></div>
+          </div>
+
+          <div class="sig-row">
+            <div>
+              <div>Mengetahui,</div>
+              <div style="font-weight:600;">Kepala Desa ${esc(p.village)}</div>
+              <div class="sig-space"></div>
+              <div class="sig-name">${esc(p.head)}</div>
+            </div>
+            <div>
+              <div>${esc(p.village)}, ${fmtDateFull(todayISO())}</div>
+              <div style="font-weight:600;">Kaur Keuangan</div>
+              <div class="sig-space"></div>
+              <div class="sig-name">${esc(p.clerk)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+
+      $$("[data-t]", $("#repTabSeg")).forEach(b => b.addEventListener("click", () => { rf.tab = b.dataset.t; renderReports(root); }));
+      $("#repScope").addEventListener("change", e => { rf.scope = e.target.value; renderReports(root); });
+      if ($("#repMonth")) $("#repMonth").addEventListener("change", e => { rf.month = e.target.value; renderReports(root); });
+      if ($("#repFrom")) $("#repFrom").addEventListener("change", e => { rf.from = e.target.value; renderReports(root); });
+      if ($("#repTo")) $("#repTo").addEventListener("change", e => { rf.to = e.target.value; renderReports(root); });
+      $("#repCsvBtn").addEventListener("click", () => exportCSV(rf.tab, tabRows, p));
+      $("#repPrintBtn").addEventListener("click", () => window.print());
+    }
+
+    function renderSettings(root) {
+      const data = getActiveData();
+      const p = data.profile;
+      const isDemo = state.mode === "demo";
+
+      root.innerHTML = `
+        <div class="settings-grid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Profil Desa &amp; Saldo Awal</h3>
+                <div class="card-sub">${isDemo ? "Mengubah profil pada Mode Data Contoh (lokal)." : "Disimpan ke perangkat & disinkronkan real-time ke Firebase Firestore."}</div>
+              </div>
+            </div>
+            <form id="profileForm" class="form-grid" novalidate>
+              <div class="field">
+                <label class="label" for="pVillage">Nama Desa</label>
+                <input class="input" id="pVillage" value="${esc(p.village)}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pDistrict">Kecamatan</label>
+                <input class="input" id="pDistrict" value="${esc(p.district)}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pRegency">Kabupaten</label>
+                <input class="input" id="pRegency" value="${esc(p.regency)}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pYear">Tahun Mulai Pembukuan</label>
+                <input class="input num" type="number" min="2000" max="2100" id="pYear" value="${p.year}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pClerk">Nama Kaur Keuangan</label>
+                <input class="input" id="pClerk" value="${esc(p.clerk)}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pHead">Nama Kepala Desa</label>
+                <input class="input" id="pHead" value="${esc(p.head)}" required>
+              </div>
+              <div class="field">
+                <label class="label" for="pCash">Saldo Awal Kas Tunai (Rp)</label>
+                <input class="input num" id="pCash" inputmode="numeric" value="${fmtNum(p.cash)}">
+              </div>
+              <div class="field">
+                <label class="label" for="pBank">Saldo Awal Kas Bank (Rp)</label>
+                <input class="input num" id="pBank" inputmode="numeric" value="${fmtNum(p.bank)}">
+              </div>
+              <div class="field full">
+                <label class="label" for="pTax">Saldo Awal Pajak Belum Disetor (Rp)</label>
+                <input class="input num" id="pTax" inputmode="numeric" value="${fmtNum(p.tax)}">
+                <div class="hint">Sisa kewajiban pajak dari tahun anggaran sebelumnya (jika ada). Tidak boleh melebihi total Kas Tunai + Kas Bank.</div>
+              </div>
+              <div class="field full">
+                <div id="profileErr" class="field-err hidden" style="padding:9px 11px;background:var(--red-soft);border-radius:8px;border:1px solid #f0c2bd;"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+                  <button type="submit" class="btn btn-primary">Simpan Profil &amp; Saldo Awal</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Sinkronisasi Firebase Real-Time</h3>
+                  <div class="card-sub">Proyek SaungDIGI (<span class="mono">${esc(FIREBASE_CONFIG.projectId)}</span>) · SDK v${FIREBASE_SDK_VER}</div>
+                </div>
+                <span class="badge ${state.fb.state === "ok" ? "b-in" : state.fb.state === "sync" ? "b-collect" : "b-out"}">${esc(state.fb.label)}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-soft);display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">
+                <div><strong>Path Firestore:</strong> <span class="mono">${META_DOC_PATH.join("/")}</span> &amp; <span class="mono">${ITEMS_COL_PATH.join("/")}</span></div>
+                <div><strong>Status detail:</strong> ${esc(state.fb.detail)}</div>
+                <div><strong>Dokumen di cloud:</strong> ${state.fb.cloudItemCount} transaksi${state.fb.cloudMetaExists ? " (meta aktif)" : " (meta belum dibuat)"}</div>
+                ${state.fb.uid ? `<div><strong>UID Sesi:</strong> <span class="mono">${esc(state.fb.uid.slice(0, 14))}…</span></div>` : ""}
+                ${state.fb.lastSync ? `<div><strong>Sinkron terakhir:</strong> ${state.fb.lastSync.toLocaleTimeString("id-ID")}</div>` : ""}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm btn-primary" id="fbPushAllBtn">Unggah Data Lokal ke Cloud</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="fbRetryBtn">Hubungkan Ulang</button>
+              </div>
+              <div class="hint" style="margin-bottom:4px;">Tambahkan blok ini di <strong>Firestore → Rules</strong> (jangan hapus rules SaungDIGI yang lama) &amp; pastikan <strong>Anonymous Auth</strong> aktif:</div>
+              <div class="code-box" id="rulesCodeBox">${esc(FIRESTORE_RULES_SNIPPET)}</div>
+              <button type="button" class="btn btn-sm btn-secondary" id="copyRulesBtn">Salin Firestore Rules</button>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Mode Data &amp; Cadangan JSON</h3>
+                  <div class="card-sub">Kompatibel penuh dengan format cadangan BukuDesa v1</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm ${state.mode === "real" ? "btn-primary" : "btn-secondary"}" id="setModeReal">Pembukuan Desa (Real-Time)</button>
+                <button type="button" class="btn btn-sm ${state.mode === "demo" ? "btn-primary" : "btn-secondary"}" id="setModeDemo">Data Contoh (Lokal)</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-soft" id="exportJsonBtn">Unduh Cadangan JSON</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="importJsonBtn">Pulihkan dari JSON</button>
+                <button type="button" class="btn btn-sm btn-danger" id="resetDataBtn">${isDemo ? "Reset Data Contoh" : "Kosongkan Transaksi"}</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+
+      // Auto-format currency inputs in profile
+      ["pCash", "pBank", "pTax"].forEach(id => {
+        const el = $("#" + id);
+        el.addEventListener("input", () => {
+          const val = parseRp(el.value);
+          el.value = Number.isNaN(val) ? "" : fmtNum(val);
+        });
+      });
+
+      $("#profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = $("#profileErr");
+        errBox.classList.add("hidden");
+        const nextProfile = cleanProfile({
+          village: $("#pVillage").value,
+          district: $("#pDistrict").value,
+          regency: $("#pRegency").value,
+          year: parseInt($("#pYear").value, 10),
+          clerk: $("#pClerk").value,
+          head: $("#pHead").value,
+          cash: parseRp($("#pCash").value || "0") || 0,
+          bank: parseRp($("#pBank").value || "0") || 0,
+          tax: parseRp($("#pTax").value || "0") || 0
+        });
+        const vErr = validateCandidateLedger(nextProfile, data.items);
+        if (vErr) {
+          errBox.textContent = vErr;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        data.profile = nextProfile;
+        if (isDemo) {
+          saveLocal(STORAGE_DEMO, state.demo);
+          toast("Profil data contoh diperbarui.", "ok");
+        } else {
+          state.realInitializedLocal = true;
+          saveLocal(STORAGE_REAL, state.real);
+          const synced = await syncProfileToCloud(nextProfile);
+          toast(synced ? "Profil & saldo awal tersimpan real-time di Firebase." : "Profil tersimpan lokal di perangkat ini.", "ok");
+        }
+        renderChrome();
+        renderSettings(root);
+      });
+
+      $("#fbPushAllBtn").addEventListener("click", async () => {
+        const ok = await askConfirm(
+          "Unggah Data Lokal ke Cloud?",
+          `Semua data pembukuan lokal <strong>Desa ${esc(state.real.profile.village)}</strong> (${state.real.items.length} transaksi) akan disinkronkan dan menggantikan dokumen di Firestore <span class="mono">bukudesa</span>.`,
+          "Ya, Unggah ke Cloud",
+          false
+        );
+        if (!ok) return;
+        const done = await replaceAllInCloud(state.real);
+        if (done) toast("Seluruh data berhasil diunggah ke Firebase!", "ok");
+        renderSettings(root);
+      });
+
+      $("#fbRetryBtn").addEventListener("click", () => {
+        if (state.fb.ready && fbApi.unsubMeta) {
+          toast("Koneksi Firebase sudah aktif.", "info");
+        } else {
+          initFirebase();
+        }
+      });
+
+      $("#copyRulesBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(FIRESTORE_RULES_SNIPPET);
+          toast("Firestore Rules disalin ke clipboard.", "ok");
+        } catch {
+          toast("Gagal menyalin otomatis, silakan blok & salin manual.", "err");
+        }
+      });
+
+      $("#setModeReal").addEventListener("click", () => switchMode("real"));
+      $("#setModeDemo").addEventListener("click", () => switchMode("demo"));
+
+      $("#exportJsonBtn").addEventListener("click", () => {
+        const payload = {
+          version: 1,
+          profile: cleanProfile(data.profile),
+          items: sortItems(data.items).map(exportItemClean)
+        };
+        const tag = isDemo ? "Contoh" : data.profile.village.replace(/\s+/g, "-");
+        downloadFile(`BukuDesa-${tag}-${todayISO()}.json`, JSON.stringify(payload, null, 2), "application/json");
+        toast("File cadangan JSON berhasil diunduh.", "ok");
+      });
+
+      $("#importJsonBtn").addEventListener("click", () => $("#jsonImportInput").click());
+
+      $("#resetDataBtn").addEventListener("click", async () => {
+        if (isDemo) {
+          const ok = await askConfirm("Reset Data Contoh?", "Data latihan akan dikembalikan ke transaksi contoh awal Desa Sindangsari.", "Reset");
+          if (!ok) return;
+          state.demo = buildDemoData();
+          saveLocal(STORAGE_DEMO, state.demo);
+          toast("Data contoh direset.", "ok");
+        } else {
+          const ok = await askConfirm(
+            "Kosongkan Semua Transaksi?",
+            `Seluruh ${state.real.items.length} transaksi di perangkat ini ${state.fb.ready ? "dan di Firebase Firestore " : ""}akan dihapus permanen. Unduh cadangan JSON terlebih dahulu jika perlu!`,
+            "Ya, Kosongkan"
+          );
+          if (!ok) return;
+          state.real.items = [];
+          saveLocal(STORAGE_REAL, state.real);
+          if (state.fb.ready) await replaceAllInCloud(state.real);
+          toast("Semua transaksi telah dikosongkan.", "ok");
+        }
+        renderChrome();
+        renderSettings(root);
+      });
+    }
+
+    function renderHelp(root) {
+      const items = [
+        {
+          q: "1. Bagaimana alur penatausahaan sesuai Permendagri Nomor 20 Tahun 2018?",
+          a: "Kaur Keuangan melakukan penatausahaan penerimaan, penyimpanan, penyetoran/pembayaran, dan pertanggungjawaban melalui <strong>Buku Kas Umum (BKU)</strong>, <strong>Buku Bank</strong>, dan <strong>Buku Kas Pembantu Pajak</strong>. Di aplikasi ini, setiap transaksi cukup dicatat satu kali — mutasi Bank dan Pajak otomatis masuk ke buku masing-masing."
+        },
+        {
+          q: "2. Bagaimana mencatat belanja yang terkena potongan pajak (PPN / PPh)?",
+          a: "Gunakan skema <strong>bruto</strong> agar BKU selalu cocok dengan SPJ dan rekening koran:<br>1) Catat <strong>Pengeluaran</strong> sebesar nilai belanja kotor (mis. Rp 10.000.000).<br>2) Catat <strong>Pungut Pajak</strong> sebesar potongan pajak (mis. PPN Rp 990.991) pada rekening yang sama.<br>3) Saat sudah disetor ke kas negara/daerah, catat <strong>Setor Pajak</strong> (SSP) dari menu Buku Pajak."
+        },
+        {
+          q: "3. Apa fungsi Pindah Buku?",
+          a: "Pindah Buku digunakan saat tarik tunai dari Bank ke Kas Tunai (pilih rekening tujuan: <strong>Kas Tunai</strong>) atau setor tunai ke Bank (pilih rekening tujuan: <strong>Kas Bank</strong>). Total saldo kas desa tidak berubah, hanya berpindah tempat antara Bank dan Tunai."
+        },
+        {
+          q: "4. Bagaimana agar sinkronisasi real-time Firebase SaungDIGI berjalan?",
+          a: "Pastikan file <span class='mono'>BukuDesa-Sindangsari.html</span> dijalankan lewat HTTPS (seperti GitHub Pages atau domain desa) atau <span class='mono'>http://localhost</span>, bukan dibuka langsung lewat <span class='mono'>file://</span>. Lalu di Firebase Console proyek <span class='mono'>saungdigi-b3c19</span>:<br>1) Aktifkan <strong>Authentication → Sign-in method → Anonymous</strong>.<br>2) Tambahkan kedua blok <span class='mono'>match</span> di menu <strong>Pengaturan &amp; Cloud</strong> ke dalam <strong>Firestore → Rules</strong> lalu klik Publish.<br>Setelah aktif, perubahan di HP dan laptop langsung tersinkron tanpa perlu muat ulang."
+        },
+        {
+          q: "5. Apakah data keuangan aman dari publik portal SaungDIGI?",
+          a: "Aplikasi ini menyimpan data di path terpisah (<span class='mono'>artifacts/sindangsari/bukudesa</span> dan <span class='mono'>bukudesa_items</span>), bukan di koleksi publik <span class='mono'>artifacts/sindangsari/public/data/</span>. Namun dengan <strong>Anonymous Authentication</strong>, siapa pun yang mengetahui URL file HTML ini tetap bisa terautentikasi. Simpan URL pembukuan secara privat (tidak ditautkan di menu publik portal warga), dan unduh cadangan JSON secara berkala."
+        },
+        {
+          q: "6. Bagaimana cara memindahkan data lama dari BukuDesa versi sebelumnya?",
+          a: "Di BukuDesa lama, klik Ekspor/Unduh Cadangan JSON. Lalu di aplikasi ini, buka <strong>Pengaturan &amp; Cloud → Pulihkan dari JSON</strong>, pilih file tersebut, lalu klik konfirmasi agar otomatis divalidasi dan disinkronkan ke Firebase."
+        }
+      ];
+
+      root.innerHTML = `<div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Panduan Penggunaan BukuDesa Sindangsari</h3>
+            <div class="card-sub">Klik pertanyaan untuk membuka penjelasan lengkap</div>
+          </div>
+        </div>
+        <div class="accordion">
+          ${items.map((it, idx) => `<div class="acc-item ${idx === 0 ? "open" : ""}">
+            <button type="button" class="acc-head">
+              <span>${it.q}</span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-body">${it.a}</div>
+          </div>`).join("")}
+        </div>
+      </div>`;
+
+      $$(".acc-head", root).forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+    }
+
+    // =========================================================
+    // EXPORT CSV (EXCEL INDONESIA FRIENDLY — BOM + ';' + SAFE)
+    // =========================================================
+    function exportCSV(kind, rows, profile) {
+      const lines = [];
+      if (kind === "bank") {
+        lines.push(["Tanggal", "No Bukti", "Jenis", "Uraian", "Pihak", "Sumber Dana", "Masuk Bank", "Keluar Bank", "Saldo Bank"].map(csvCell).join(";"));
+        for (const r of rows) {
+          lines.push([r.date, r.ref, KIND_META[r.kind].label, r.desc, r.party, r.source, r.bankEntryIn || 0, r.bankEntryOut || 0, r.bankAfter].map(csvCell).join(";"));
+        }
+      } else if (kind === "tax") {
+        lines.push(["Tanggal", "No Bukti", "Jenis", "Jenis Pajak", "Rekening", "Uraian", "Pihak", "Pungutan", "Setoran", "Saldo Pajak"].map(csvCell).join(";"));
+        for (const r of rows) {
+          lines.push([r.date, r.ref, KIND_META[r.kind].label, r.taxType, r.account === "cash" ? "Kas Tunai" : "Kas Bank", r.desc, r.party, r.kind === "collect" ? r.amount : 0, r.kind === "remit" ? r.amount : 0, r.taxAfter].map(csvCell).join(";"));
+        }
+      } else {
+        lines.push(["Tanggal", "No Bukti", "Jenis", "Rekening", "Kode Rekening", "Sumber Dana", "Uraian", "Pihak", "Penerimaan", "Pengeluaran", "Saldo Total"].map(csvCell).join(";"));
+        for (const r of rows) {
+          lines.push([r.date, r.ref, KIND_META[r.kind].label, r.account === "cash" ? "Kas Tunai" : "Kas Bank", r.code, r.source, r.desc, r.party, r.bkuIn || 0, r.bkuOut || 0, r.totalAfter].map(csvCell).join(";"));
+        }
+      }
+      const csv = "\uFEFF" + lines.join("\r\n");
+      const label = kind === "bank" ? "BukuBank" : kind === "tax" ? "BukuPajak" : "BKU";
+      downloadFile(`${label}-${profile.village.replace(/\s+/g, "-")}-${todayISO()}.csv`, csv, "text/csv;charset=utf-8");
+      toast(`File ${label} CSV berhasil diunduh.`, "ok");
+    }
+
+    // =========================================================
+    // MODAL TRANSAKSI & BUKTI KUITANSI
+    // =========================================================
+    function setModalKind(kind, keepRef = false) {
+      state.editingKind = kind;
+      $$(".kind-pill", $("#kindPills")).forEach(b => b.classList.toggle("active", b.dataset.k === kind));
+      $("#kindHint").textContent = KIND_META[kind].hint;
+      $("#txTaxTypeWrap").classList.toggle("hidden", kind !== "collect" && kind !== "remit");
+      $("#txAccountLbl").textContent = kind === "transfer" ? "Rekening Tujuan *" : "Rekening Kas *";
+      if (!keepRef && !state.editingId) {
+        $("#txRef").value = suggestRef(kind, $("#txDate").value, getActiveData().items);
+      }
+    }
+
+    function openTxModal(editId = null, defaultKind = "in", prefill = {}) {
+      const data = getActiveData();
+      state.editingId = editId;
+      $("#txFormErr").classList.add("hidden");
+
+      if (editId) {
+        const tx = data.items.find(x => x.id === editId);
+        if (!tx) return;
+        $("#txModalTitle").textContent = "Edit Transaksi (" + tx.ref + ")";
+        $("#txDate").value = tx.date;
+        $("#txRef").value = tx.ref;
+        $("#txAmount").value = fmtNum(tx.amount);
+        $("#txAccount").value = tx.account;
+        $("#txTaxType").value = tx.taxType || "";
+        $("#txDesc").value = tx.desc;
+        $("#txSource").value = tx.source || "";
+        $("#txCode").value = tx.code || "";
+        $("#txParty").value = tx.party || "";
+        $("#txDeleteBtn").classList.remove("hidden");
+        $("#txPrintReceiptBtn").classList.remove("hidden");
+        setModalKind(tx.kind, true);
+      } else {
+        const minDate = `${data.profile.year}-01-01`;
+        const tdy = todayISO();
+        const useDate = tdy >= minDate ? tdy : minDate;
+        $("#txModalTitle").textContent = "Catat Transaksi Baru";
+        $("#txDate").value = useDate;
+        $("#txAmount").value = prefill.amount ? fmtNum(prefill.amount) : "";
+        $("#txAccount").value = defaultKind === "transfer" ? "cash" : "bank";
+        $("#txTaxType").value = prefill.taxType || "";
+        $("#txDesc").value = prefill.taxType && defaultKind === "remit" ? `Setoran ${prefill.taxType} ke kas negara/daerah` : "";
+        $("#txSource").value = "";
+        $("#txCode").value = "";
+        $("#txParty").value = defaultKind === "remit" ? "Kas Negara / Bank Persepsi" : "";
+        $("#txDeleteBtn").classList.add("hidden");
+        $("#txPrintReceiptBtn").classList.add("hidden");
+        setModalKind(defaultKind, false);
+      }
+
+      $("#txModalBackdrop").classList.remove("hidden");
+      setTimeout(() => $("#txAmount").focus(), 60);
+    }
+
+    function closeTxModal() {
+      $("#txModalBackdrop").classList.add("hidden");
+      state.editingId = null;
+    }
+
+    $$(".kind-pill", $("#kindPills")).forEach(b => b.addEventListener("click", () => setModalKind(b.dataset.k)));
+    $("#txDate").addEventListener("change", () => {
+      if (!state.editingId) $("#txRef").value = suggestRef(state.editingKind, $("#txDate").value, getActiveData().items);
+    });
+    $("#txAmount").addEventListener("input", e => {
+      const n = parseRp(e.target.value);
+      e.target.value = Number.isNaN(n) ? "" : fmtNum(n);
+    });
+    $("#txModalClose").addEventListener("click", closeTxModal);
+    $("#txCancelBtn").addEventListener("click", closeTxModal);
+    $("#txModalBackdrop").addEventListener("click", e => { if (e.target.id === "txModalBackdrop") closeTxModal(); });
+
+    $("#txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = $("#txFormErr");
+      errBox.classList.add("hidden");
+      const data = getActiveData();
+
+      const oldItem = state.editingId ? data.items.find(x => x.id === state.editingId) : null;
+      const candidate = cleanItem({
+        id: oldItem ? oldItem.id : uidGen(),
+        ref: $("#txRef").value,
+        date: $("#txDate").value,
+        kind: state.editingKind,
+        desc: $("#txDesc").value,
+        amount: parseRp($("#txAmount").value),
+        account: $("#txAccount").value,
+        taxType: (state.editingKind === "collect" || state.editingKind === "remit") ? $("#txTaxType").value : "",
+        source: $("#txSource").value,
+        code: $("#txCode").value,
+        party: $("#txParty").value,
+        seq: oldItem ? oldItem.seq : nextSeq(data.items)
+      });
+
+      const nextItems = oldItem
+        ? data.items.map(x => x.id === oldItem.id ? candidate : x)
+        : [...data.items, candidate];
+
+      const vErr = validateCandidateLedger(data.profile, nextItems);
+      if (vErr) {
+        errBox.textContent = vErr;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      data.items = sortItems(nextItems);
+      if (state.mode === "demo") {
+        saveLocal(STORAGE_DEMO, state.demo);
+        toast(oldItem ? "Transaksi contoh diperbarui." : "Transaksi contoh ditambahkan.", "ok");
+      } else {
+        state.realInitializedLocal = true;
+        saveLocal(STORAGE_REAL, state.real);
+        const synced = await upsertTxToCloud(candidate, state.real.profile);
+        if (synced) toast(oldItem ? "Transaksi diperbarui real-time." : "Transaksi tersimpan real-time.", "ok");
+      }
+
+      closeTxModal();
+      renderChrome();
+      renderView();
+    });
+
+    $("#txDeleteBtn").addEventListener("click", async () => {
+      if (!state.editingId) return;
+      const data = getActiveData();
+      const target = data.items.find(x => x.id === state.editingId);
+      if (!target) return;
+
+      const remaining = data.items.filter(x => x.id !== target.id);
+      const vErr = validateCandidateLedger(data.profile, remaining);
+      if (vErr) {
+        $("#txFormErr").textContent = "Transaksi ini belum dapat dihapus karena akan membuat saldo berikutnya negatif: " + vErr;
+        $("#txFormErr").classList.remove("hidden");
+        return;
+      }
+
+      const ok = await askConfirm(
+        "Hapus Transaksi?",
+        `Hapus bukti <strong>${esc(target.ref)}</strong> (${esc(target.desc)}) sebesar <strong>${fmtRp(target.amount)}</strong>?`,
+        "Ya, Hapus"
+      );
+      if (!ok) return;
+
+      data.items = remaining;
+      if (state.mode === "demo") {
+        saveLocal(STORAGE_DEMO, state.demo);
+        toast("Transaksi contoh dihapus.", "ok");
+      } else {
+        saveLocal(STORAGE_REAL, state.real);
+        const synced = await deleteTxFromCloud(target.id);
+        if (synced) toast("Transaksi dihapus dari perangkat & cloud.", "ok");
+      }
+      closeTxModal();
+      renderChrome();
+      renderView();
+    });
+
+    $("#txPrintReceiptBtn").addEventListener("click", () => {
+      if (!state.editingId) return;
+      openReceiptModal(state.editingId);
+    });
+
+    function openReceiptModal(txId) {
+      const data = getActiveData();
+      const p = data.profile;
+      const tx = data.items.find(x => x.id === txId);
+      if (!tx) return;
+      state.receiptTxId = txId;
+      const km = KIND_META[tx.kind];
+      const accTxt = tx.kind === "transfer" ? (tx.account === "cash" ? "Dari Kas Bank ke Kas Tunai" : "Dari Kas Tunai ke Kas Bank") : (tx.account === "cash" ? "Kas Tunai" : "Kas Bank");
+
+      $("#receiptBody").innerHTML = `<div class="receipt-box">
+        <div class="kop" style="margin-bottom:14px;">
+          <div class="kop-l1">Pemerintah Kabupaten ${esc(p.regency)} · Kecamatan ${esc(p.district)}</div>
+          <div class="kop-l3" style="font-size:16px;">Pemerintah Desa ${esc(p.village)}</div>
+          <div class="kop-sub">Bukti ${esc(km.label)} Kas Desa</div>
+        </div>
+        <div class="receipt-row"><span class="receipt-lbl">Nomor Bukti</span><span class="receipt-val mono">${esc(tx.ref)}</span></div>
+        <div class="receipt-row"><span class="receipt-lbl">Tanggal</span><span class="receipt-val">${fmtDateFull(tx.date)}</span></div>
+        <div class="receipt-row"><span class="receipt-lbl">Jenis Transaksi</span><span class="receipt-val">${esc(km.label)}${tx.taxType ? ` (${esc(tx.taxType)})` : ""}</span></div>
+        <div class="receipt-row"><span class="receipt-lbl">Rekening</span><span class="receipt-val">${esc(accTxt)}</span></div>
+        ${tx.code ? `<div class="receipt-row"><span class="receipt-lbl">Kode Rekening</span><span class="receipt-val mono">${esc(tx.code)}</span></div>` : ""}
+        ${tx.source ? `<div class="receipt-row"><span class="receipt-lbl">Sumber Dana</span><span class="receipt-val">${esc(tx.source)}</span></div>` : ""}
+        <div class="receipt-row"><span class="receipt-lbl">Penerima / Penyetor</span><span class="receipt-val">${esc(tx.party || "—")}</span></div>
+        <div class="receipt-row"><span class="receipt-lbl">Uraian</span><span class="receipt-val" style="max-width:65%;">${esc(tx.desc)}</span></div>
+        <div class="receipt-row" style="padding:12px 0 6px;border-top:2px solid var(--text);margin-top:8px;">
+          <span style="font-weight:700;">Jumlah Nominal</span>
+          <span class="num" style="font-size:18px;font-weight:800;color:var(--green-deep);">${fmtRp(tx.amount)}</span>
+        </div>
+        <div class="sig-row" style="margin-top:28px;">
+          <div><div>Mengetahui,</div><div style="font-weight:600;">Kepala Desa ${esc(p.village)}</div><div class="sig-space" style="height:52px;"></div><div class="sig-name">${esc(p.head)}</div></div>
+          <div><div>${esc(p.village)}, ${fmtDateFull(tx.date)}</div><div style="font-weight:600;">Kaur Keuangan</div><div class="sig-space" style="height:52px;"></div><div class="sig-name">${esc(p.clerk)}</div></div>
+        </div>
+      </div>`;
+
+      $("#receiptModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeReceiptModal() {
+      $("#receiptModalBackdrop").classList.add("hidden");
+      document.body.classList.remove("print-receipt");
+    }
+    $("#receiptCloseBtn").addEventListener("click", closeReceiptModal);
+    $("#receiptBackBtn").addEventListener("click", closeReceiptModal);
+    $("#receiptModalBackdrop").addEventListener("click", e => { if (e.target.id === "receiptModalBackdrop") closeReceiptModal(); });
+    $("#receiptPrintBtn").addEventListener("click", () => {
+      document.body.classList.add("print-receipt");
+      const cleanup = () => {
+        document.body.classList.remove("print-receipt");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    });
+
+    // =========================================================
+    // JSON IMPORT HANDLER (KOMPATIBEL BUKUDESA V1)
+    // =========================================================
+    $("#jsonImportInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        if (!obj || obj.version !== 1 || !obj.profile || !Array.isArray(obj.items)) {
+          toast("Format JSON tidak sesuai cadangan BukuDesa v1.", "err");
+          return;
+        }
+        const nextProfile = cleanProfile(obj.profile);
+        const nextItems = sortItems(obj.items.map((it, idx) => cleanItem(it, idx + 1)));
+        const vErr = validateCandidateLedger(nextProfile, nextItems);
+        if (vErr) {
+          toast("Data JSON ditolak: " + vErr, "err");
+          return;
+        }
+        const isDemo = state.mode === "demo";
+        const ok = await askConfirm(
+          "Pulihkan Cadangan JSON?",
+          `Akan memuat profil <strong>Desa ${esc(nextProfile.village)}</strong> (${nextProfile.year}) beserta <strong>${nextItems.length} transaksi</strong> ke mode ${isDemo ? "Data Contoh (Lokal)" : "Pembukuan Desa (Real-Time)"}.`,
+          "Ya, Pulihkan",
+          false
+        );
+        if (!ok) return;
+
+        if (isDemo) {
+          state.demo = { version: 1, profile: nextProfile, items: nextItems };
+          saveLocal(STORAGE_DEMO, state.demo);
+          toast("Cadangan JSON dimuat ke Mode Contoh.", "ok");
+        } else {
+          state.real = { version: 1, profile: nextProfile, items: nextItems };
+          state.realInitializedLocal = true;
+          saveLocal(STORAGE_REAL, state.real);
+          if (state.fb.ready) {
+            await replaceAllInCloud(state.real);
+          }
+          toast("Cadangan JSON berhasil dipulihkan!", "ok");
+        }
+        renderChrome();
+        renderView();
+      } catch {
+        toast("Gagal membaca file JSON. Pastikan file valid.", "err");
+      }
+    });
+
+    // =========================================================
+    // GLOBAL EVENTS & INIT
+    // =========================================================
+    $$(".nav-item").forEach(btn => btn.addEventListener("click", () => navigate(btn.dataset.nav)));
+    $("#menuBtn").addEventListener("click", openSidebar);
+    $("#sidebarBackdrop").addEventListener("click", closeSidebar);
+    $("#btnAddTop").addEventListener("click", () => openTxModal(null, "in"));
+    $("#syncPill").addEventListener("click", () => navigate("settings"));
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!$("#receiptModalBackdrop").classList.contains("hidden")) closeReceiptModal();
+        else if (!$("#confirmBackdrop").classList.contains("hidden")) $("#confirmCancel").click();
+        else if (!$("#txModalBackdrop").classList.contains("hidden")) closeTxModal();
+        else closeSidebar();
+      }
+    });
+
+    renderChrome();
+    renderView();
+    initFirebase();
+  })();
+  </script>
+</body>
+</html>
